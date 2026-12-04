@@ -7,6 +7,7 @@ artifacts/
 .venv/
 __pycache__/
 node_modules/
+dist/
 assets/recognition/
 backend/models/*.pt
 backend/models/clip-verifier.onnx

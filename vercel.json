@@ -1,0 +1,119 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "backend": {
+      "root": "backend",
+      "runtime": "container",
+      "entrypoint": "Dockerfile"
+    },
+    "web": {
+      "root": ".",
+      "framework": null,
+      "installCommand": "npm --prefix frontend ci",
+      "buildCommand": "npm --prefix frontend run build && node scripts/build-vercel-web.mjs",
+      "devCommand": "node scripts/build-vercel-web.mjs --build-frontend --serve --port $PORT",
+      "outputDirectory": "dist",
+      "headers": [
+        {
+          "source": "/(.*)",
+          "headers": [
+            {
+              "key": "Permissions-Policy",
+              "value": "camera=(self), microphone=()"
+            }
+          ]
+        },
+        {
+          "source": "/assets/(.*)\\.mjs$",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "text/javascript; charset=utf-8"
+            }
+          ]
+        },
+        {
+          "source": "/assets/(.*)\\.wasm$",
+          "headers": [
+            {
+              "key": "Content-Type",
+              "value": "application/wasm"
+            }
+          ]
+        }
+      ],
+      "redirects": [
+        {
+          "source": "/",
+          "destination": "/landingpage.php",
+          "statusCode": 302
+        },
+        {
+          "source": "/index.php",
+          "destination": "/landingpage.php",
+          "statusCode": 302
+        },
+        {
+          "source": "/index.html",
+          "destination": "/landingpage.php",
+          "statusCode": 302
+        },
+        {
+          "source": "/analytics.php",
+          "destination": "/history.php",
+          "statusCode": 302
+        }
+      ],
+      "rewrites": [
+        {
+          "source": "/landingpage.php",
+          "destination": "/landingpage.html"
+        },
+        {
+          "source": "/scan.php",
+          "destination": "/scan.html"
+        },
+        {
+          "source": "/recognition.php",
+          "destination": "/recognition.html"
+        },
+        {
+          "source": "/scan-result.php",
+          "destination": "/scan-result.html"
+        },
+        {
+          "source": "/overview.php",
+          "destination": "/overview.html"
+        },
+        {
+          "source": "/history.php",
+          "destination": "/history.html"
+        },
+        {
+          "source": "/waste-guide.php",
+          "destination": "/waste-guide.html"
+        }
+      ]
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": {
+        "service": "backend"
+      }
+    },
+    {
+      "source": "/ws/(.*)",
+      "destination": {
+        "service": "backend"
+      }
+    },
+    {
+      "source": "/(.*)",
+      "destination": {
+        "service": "web"
+      }
+    }
+  ]
+}

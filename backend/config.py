@@ -15,10 +15,23 @@ CONFIDENCE = float(os.getenv("ECOSORT_CONFIDENCE", "0.60"))
 if not 0.25 <= CONFIDENCE <= 1 or CPU_THREADS < 1:
     raise ValueError("Set ECOSORT_CONFIDENCE between 0.25 and 1 and ECOSORT_CPU_THREADS above zero.")
 
-ORIGINS = [origin.strip().rstrip("/") for origin in os.getenv(
-    "ECOSORT_CORS_ORIGINS",
-    "http://localhost,http://127.0.0.1,http://localhost:8080,http://127.0.0.1:8080",
-).split(",") if origin.strip()]
+def _build_origins() -> list[str]:
+    configured = [
+        origin.strip().rstrip("/")
+        for origin in os.getenv(
+            "ECOSORT_CORS_ORIGINS",
+            "http://localhost,http://127.0.0.1,http://localhost:8080,http://127.0.0.1:8080",
+        ).split(",")
+        if origin.strip()
+    ]
+    for env_name in ("VERCEL_URL", "VERCEL_BRANCH_URL", "VERCEL_PROJECT_PRODUCTION_URL"):
+        host = os.getenv(env_name, "").strip().removeprefix("https://").removeprefix("http://").rstrip("/")
+        if host:
+            configured.append(f"https://{host}")
+    return list(dict.fromkeys(configured))
+
+
+ORIGINS = _build_origins()
 UPLOAD_BYTES = 10 * 1024 * 1024
 FRAME_BYTES = 2 * 1024 * 1024
 MAX_PIXELS = 40_000_000

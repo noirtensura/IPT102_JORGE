@@ -1,0 +1,15 @@
+.agents/
+.gemini/
+.git/
+.venv/
+artifacts/
+dist/
+node_modules/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+backend/models/*.pt
+backend/models/clip-verifier.onnx
+backend/models/clip-tokenizer.json
+backend/models/.download-*

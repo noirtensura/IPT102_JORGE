@@ -9,7 +9,9 @@ if ($apiOrigin !== 'same-origin' && !preg_match('#^https?://(?:[a-z0-9.-]+|\[[a-
     $apiOrigin = 'http://127.0.0.1:8000';
 }
 $connections = "'self'";
-if ($apiOrigin !== 'same-origin') {
+if ($apiOrigin === 'same-origin') {
+    $connections .= ' ws: wss:';
+} else {
     $connections .= ' ' . $apiOrigin . ' ' . str_replace(['https://', 'http://'], ['wss://', 'ws://'], $apiOrigin);
 }
 ?>

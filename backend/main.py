@@ -2,6 +2,7 @@ import asyncio
 import logging
 from contextlib import asynccontextmanager
 from time import monotonic
+from urllib.parse import urlsplit
 
 from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
@@ -101,10 +102,28 @@ async def detect(request: Request):
     return await infer(bytes(data), media_type)
 
 
+def is_allowed_origin(socket: WebSocket) -> bool:
+    """Allow configured origins and same-origin browser WebSocket upgrades."""
+    origin = socket.headers.get("origin")
+    if not origin:
+        return True
+    normalized = origin.strip().rstrip("/")
+    if normalized in config.ORIGINS:
+        return True
+    parsed = urlsplit(normalized)
+    host = (socket.headers.get("x-forwarded-host") or socket.headers.get("host") or "").split(",", 1)[0].strip().lower()
+    proto = (socket.headers.get("x-forwarded-proto") or "").split(",", 1)[0].strip().lower()
+    expected_scheme = (
+        "https" if proto in {"https", "wss"}
+        else "http" if proto in {"http", "ws"}
+        else ("https" if socket.url.scheme == "wss" else "http")
+    )
+    return bool(host) and parsed.scheme.lower() == expected_scheme and parsed.netloc.lower() == host
+
+
 @app.websocket("/ws/detect")
 async def camera(socket: WebSocket):
-    origin = socket.headers.get("origin")
-    if origin and origin not in config.ORIGINS:
+    if not is_allowed_origin(socket):
         await socket.close(code=1008)
         return
     slots = app.state.camera_slots
