@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import useDetectionReview from '../hooks/useDetectionReview';
 import { detectImage } from '../services/api';
 import type { Catalog, Frame } from '../types';
 import BoundingBoxOverlay from './BoundingBoxOverlay';
@@ -15,6 +16,7 @@ export default function ImageUploader({ catalog, onConnectionChange }: { catalog
   const [phase, setPhase] = useState<'idle' | 'reading' | 'scanning'>('idle');
   const [error, setError] = useState('');
   const [dragging, setDragging] = useState(false);
+  const review = useDetectionReview(selection?.frame.result);
 
   function release() {
     current.current?.abort();
@@ -95,7 +97,7 @@ export default function ImageUploader({ catalog, onConnectionChange }: { catalog
         onDrop={event => { event.preventDefault(); setDragging(false); void choose(event.dataTransfer.files); }}>
         <input className="sr-only" ref={input} type="file" aria-label="Choose a photo" tabIndex={-1}
           accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" onChange={event => void choose(event.currentTarget.files)} />
-        {selection ? <BoundingBoxOverlay frame={selection.frame} alt="Selected photo" /> : <div className="recognition-empty">
+        {selection ? <BoundingBoxOverlay frame={selection.frame} alt="Selected photo" reviewedItems={review.reviewedItems} /> : <div className="recognition-empty">
           <span className="upload-emblem" aria-hidden="true"><svg className="icon"><use href="#i-upload" /></svg></span>
           <h2>Drop a photo here</h2>
           <p>JPEG, PNG, or WebP up to 10 MB</p>
@@ -114,6 +116,6 @@ export default function ImageUploader({ catalog, onConnectionChange }: { catalog
       {phase === 'scanning' && <p className="recognition-note" aria-hidden="true">Analyzing photo…</p>}
       {error && <p className="upload-error" role="alert">{error}</p>}
     </div>
-    {selection?.frame.result && <section className="recognition-results"><DetectionResult result={selection.frame.result} catalog={catalog} /></section>}
+    {selection?.frame.result && <section className="recognition-results"><DetectionResult result={selection.frame.result} catalog={catalog} {...review} /></section>}
   </div>;
 }

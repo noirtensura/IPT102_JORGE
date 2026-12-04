@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import useCameraInference from '../hooks/useCameraInference';
+import useDetectionReview from '../hooks/useDetectionReview';
 import type { Catalog } from '../types';
 import BoundingBoxOverlay from './BoundingBoxOverlay';
 import DetectionResult from './DetectionResult';
@@ -16,6 +17,7 @@ export default function CameraScanner({ catalog }: { catalog?: Catalog }) {
   const [device, setDevice] = useState('');
   const fail = useCallback((message: string) => { setError(message); setRunning(false); }, []);
   const { frame, clearFrame } = useCameraInference(video, running, fail);
+  const review = useDetectionReview(running ? undefined : frame?.result);
   const count = frame?.result?.detections.length ?? 0;
 
   const release = useCallback(() => {
@@ -100,7 +102,7 @@ export default function CameraScanner({ catalog }: { catalog?: Catalog }) {
       <div className="recognition-viewport" aria-busy={opening}>
         <video ref={video} muted playsInline autoPlay aria-label="Live camera preview"
           className={started && !frame ? 'recognition-live' : 'recognition-video-source'} />
-        {frame && <BoundingBoxOverlay frame={frame} alt={running ? 'Most recently analyzed camera frame' : 'Captured camera frame'} />}
+        {frame && <BoundingBoxOverlay frame={frame} alt={running ? 'Most recently analyzed camera frame' : 'Captured camera frame'} reviewedItems={review.reviewedItems} />}
         {!started && !frame && <div className="recognition-empty">
           <span className="upload-emblem" aria-hidden="true"><svg className="icon"><use href="#i-camera" /></svg></span>
           <h2>{opening ? 'Waiting for camera access…' : 'Point your camera at waste items'}</h2>
@@ -132,9 +134,9 @@ export default function CameraScanner({ catalog }: { catalog?: Catalog }) {
       </div>}
       {error && <p className="upload-error" role="alert">{error}</p>}
       {running && frame?.result && <p className="fine-print recognition-note">
-        {count ? `${count} ${count === 1 ? 'match' : 'matches'} · Capture to review disposal guidance.` : 'No supported objects in the latest frame.'}
+          {count ? `${count} ${count === 1 ? 'suggestion' : 'suggestions'} · Capture to review.` : 'No supported objects in the latest frame.'}
       </p>}
     </div>
-    {!running && frame?.result && <section className="recognition-results"><DetectionResult key={frame.url} result={frame.result} catalog={catalog} /></section>}
+    {!running && frame?.result && <section className="recognition-results"><DetectionResult key={frame.url} result={frame.result} catalog={catalog} {...review} /></section>}
   </div>;
 }

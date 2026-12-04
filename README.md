@@ -28,7 +28,7 @@ Start the backend in a separate terminal and use **Scan → Open multi-object sc
 .\.venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --ws websockets --ws-max-size 2097152 --ws-max-queue 1
 ```
 
-The scanner is also available at **http://localhost/IPT_JORGE/recognition.php**. Select **Upload photo** to preview and analyze a single image with one or more objects. On **Live camera**, start the camera and capture the latest analyzed frame or pause to review its detections and disposal options. A camera selector appears when the browser reports more than one camera. Use **Confirm** to apply a manual correction. Check barangay or LGU acceptance and item condition before using the suggested stream. [Philippine waste segregation requirements](https://nswmc.emb.gov.ph/wp-content/uploads/2025/04/RA-9003.pdf#page=31)
+The scanner is also available at **http://localhost/IPT_JORGE/recognition.php**. Select **Upload photo** to preview and analyze a single image with one or more objects. On **Live camera**, start the camera and capture or pause on the latest analyzed frame. A camera selector appears when the browser reports more than one camera. Confirm each suggested item or select the correct item to see its disposal and recycling guidance. The box label follows your confirmation. Check barangay or LGU acceptance and item condition before using the suggested stream. [Philippine waste segregation requirements](https://nswmc.emb.gov.ph/wp-content/uploads/2025/04/RA-9003.pdf#page=31)
 
 ### Configuration
 
@@ -53,7 +53,7 @@ Set backend variables in the shell or copy [`.env.example`](.env.example) to `.e
 | `GET /api/recycling/{class_name}` | Disposal and reuse guidance for an exact model label or manual key. |
 | `WS /ws/detect` | Send one binary JPEG frame up to 2 MiB. Wait for its JSON response before sending the next frame. Idle connections close after 15 seconds. |
 
-Detection responses include image dimensions after EXIF orientation, processing time in milliseconds, status, image quality warnings, and per-object class IDs, names, confidence and recommendations. `box` is `[left, top, right, bottom]` in oriented image pixels. The default inference size is 640 × 640 and the detector uses class-aware non-maximum suppression. The REST API returns `413` for oversize input, `415` for an unsupported format, `422` for unreadable input, and `429` while the inference worker is busy. Camera frames receive structured errors where the connection can stay open.
+Detection responses include image dimensions after EXIF orientation, processing time in milliseconds, status, image quality warnings, and per-object class IDs, names, confidence and recommendations. Recommendations in a detection response are proposals for review. The scanner shows item-specific guidance after the user confirms the item. `box` is `[left, top, right, bottom]` in oriented image pixels. The default inference size is 640 × 640 and the detector uses class-aware non-maximum suppression. The REST API returns `413` for oversize input, `415` for an unsupported format, `422` for unreadable input, and `429` while the inference worker is busy. Camera frames receive structured errors where the connection can stay open.
 
 ```powershell
 curl.exe -H "Content-Type: image/jpeg" --data-binary "@tests/fixtures/metal.jpg" http://127.0.0.1:8000/api/detect

@@ -21,11 +21,11 @@
 .recognition-empty .button { margin-top: 6px; }
 .recognition-media { position: relative; width: min(100%, calc(var(--frame-ratio) * min(56dvh, 520px))); aspect-ratio: var(--frame-ratio); overflow: clip; background: var(--text); }
 .recognition-media img { display: block; width: 100%; height: 100%; }
-.recognition-box { position: absolute; border: 2px solid var(--forest); box-shadow: 0 0 0 1px white; pointer-events: none; }
-.recognition-box[data-tentative='true'] { border-style: dashed; border-color: var(--caution); }
-.recognition-box span { position: absolute; top: 0; left: 0; padding: 1px 4px; max-width: min(160px, 60vw); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: var(--forest); color: white; font-size: clamp(9px, 1.9vw, 13px); font-weight: 600; }
+.recognition-box { --box-color: var(--primary); position: absolute; border: 2px solid var(--box-color); box-shadow: 0 0 0 1px white; pointer-events: none; }
+.recognition-box[data-confirmed='true'] { --box-color: var(--forest); }
+.recognition-box[data-tentative='true'] { --box-color: var(--caution); border-style: dashed; }
+.recognition-box span { position: absolute; top: 0; left: 0; padding: 1px 4px; max-width: min(160px, 60vw); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: var(--box-color); color: white; font-size: clamp(9px, 1.9vw, 13px); font-weight: 600; }
 .recognition-box[data-label-end='true'] span { left: auto; right: 0; }
-.recognition-box[data-tentative='true'] span { background: var(--caution); }
 .recognition-video-source { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .recognition-live { display: block; max-width: 100%; max-height: min(56dvh, 520px); }
 .recognition-controls { display: grid; gap: 8px; margin-top: var(--space-related); }

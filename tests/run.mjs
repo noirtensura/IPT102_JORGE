@@ -421,22 +421,30 @@ try {
     await uploadFixture("metal", `${recognition} input[type="file"]`, ".recognition-media img");
     await click(".recognition-controls .primary");
     await waitFor(() => exists(".recognition-results"), "The recognition result did not arrive", 35000);
-    assert.match(await content(".recognition-result h3"), /aluminum can/i);
+    assert.match(await content(".recognition-suggestion"), /aluminum can/i);
+    assert(!(await exists(".recognition-guide")), "A model suggestion must not show disposal advice before confirmation");
     assert(await exists(".recognition-box"), "The real prediction should produce a box");
     assert(await evaluate(() => {
       const image = document.querySelector(".recognition-media img").getBoundingClientRect();
       const box = document.querySelector(".recognition-box").getBoundingClientRect();
       return box.left > image.left && box.right < image.right && box.top > image.top && box.bottom < image.bottom;
     }), "The detection box should align with the visible image");
+    await click(".recognition-result .button-row button");
+    await waitFor(async () => (await content(".recognition-category")) === "Recyclable where accepted", "Confirming the model suggestion did not open guidance");
+    assert.equal(await content(".recognition-box[data-confirmed=true] span"), "1. Aluminum can");
     await screenshot("recognition-desktop");
     await setField(".recognition-correction select", "residual_manual");
     await click(".recognition-correction button");
     await waitFor(async () => (await content(".recognition-category")) === "Residual", "Manual correction did not change guidance");
+    assert.equal(await content(".recognition-box[data-confirmed=true] span"), "1. Residual waste");
     for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [1280, 850]]) {
       await viewport(width, height);
       assert(await evaluate(() => [document.documentElement, document.querySelector("main")].every(region => region.scrollWidth <= region.clientWidth + 1)), `Recognition has horizontal overflow at ${width}px`);
       if (width === 390) await screenshot("recognition-mobile");
     }
+    await click(".recognition-controls .primary");
+    await waitFor(async () => (await content(".recognition-result h3")) === "1. Confirm the item", "Rescanning did not start a new review");
+    assert(!(await exists(".recognition-guide")), "A prior confirmation carried over to a new scan");
     await evaluate(async () => {
       const response = await fetch("tests/fixtures/unknown.jpg");
       const dataTransfer = new DataTransfer();
@@ -446,12 +454,14 @@ try {
     await waitFor(async () => (await content(".recognition-controls .file-info")) === "unknown.jpg", "Dropped image did not open");
     await click(".recognition-controls .primary");
     await waitFor(async () => (await content(".recognition-result .fine-print"))?.includes("Tentative match"), "The low-confidence result did not show as tentative", 35000);
+    assert(!(await exists(".recognition-guide")), "A tentative match showed disposal advice without confirmation");
     await click("#recognition-tab-camera");
     await cameraButton("Start camera");
     await waitFor(async () => (await content(".recognition-controls [role=status]")) === "Live detection active", "Camera frames did not reach the detector", 35000);
     if (cameraFixture) await waitFor(() => exists('.recognition-box[data-tentative="false"]'), "Replayed waste frame did not stabilize");
     await cameraButton("Pause scanning");
     await waitFor(() => exists(".recognition-results"), "Paused frame is missing results");
+    assert(!(await exists(".recognition-guide")), "A live suggestion showed disposal advice without confirmation");
     await cameraButton("Rescan");
     await waitFor(() => exists(".recognition-media img"), "Rescan did not receive another frame", 35000);
     await evaluate(() => { window.ecosortTestTrack = document.querySelector("video").srcObject.getVideoTracks()[0]; });
