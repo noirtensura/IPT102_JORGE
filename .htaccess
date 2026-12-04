@@ -1,4 +1,5 @@
 RewriteEngine On
+RewriteRule ^(?:backend|frontend|\.venv|\.git|\.env(?:\..*)?)(?:/|$) - [F,L,NC]
 RewriteRule ^index\.html$ index.php [L]
 
 AddType text/javascript .mjs

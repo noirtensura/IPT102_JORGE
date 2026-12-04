@@ -1,0 +1,8 @@
+{
+  "plastic.jpg": [{"label": "bottle_awss", "box": [139, 135, 363, 384]}],
+  "paper.jpg": [{"label": "paper_awss", "box": [52, 0, 512, 384]}],
+  "metal.jpg": [{"label": "aluminumCan_awss", "box": [181, 107, 319, 275]}],
+  "glass.jpg": [{"label": "bottle_awss", "box": [178, 0, 434, 384]}],
+  "unknown.jpg": [{"label": "paper_awss", "box": [32, 0, 490, 381]}],
+  "cardboard.jpg": []
+}

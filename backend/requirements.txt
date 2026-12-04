@@ -1,0 +1,8 @@
+fastapi==0.128.0
+uvicorn[standard]==0.40.0
+ultralytics==8.3.146
+torch==2.7.1
+torchvision==0.22.1
+opencv-python==4.11.0.86
+numpy==1.26.4
+Pillow==12.2.0

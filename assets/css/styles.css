@@ -127,6 +127,7 @@ main {
 .notice .icon { width: 18px; height: 18px; margin-top: 1px; }
 .notice p { color: inherit; }
 .scan-page { max-width: 860px; height: 100%; margin: 0 auto; display: flex; flex-direction: column; }
+.scan-alternate { display: inline-block; padding-block: 3px; color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
 .scan-panel, #scan-preview-panel { display: flex; flex-direction: column; flex: 1; min-height: 0; }
 .mode-tabs { display: flex; gap: 6px; padding: 4px; background: var(--sage); border-radius: 14px; margin-bottom: var(--space-related); }
 .mode-tab { border: 1px solid transparent; border-radius: 12px; min-height: 44px; flex: 1; display: flex; align-items: center; gap: 8px; justify-content: center; background: transparent; font-size: var(--font-support); color: var(--muted); }

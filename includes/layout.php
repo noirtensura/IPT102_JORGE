@@ -4,6 +4,14 @@ if (!isset($pageTitle)) {
     exit;
 }
 header('Permissions-Policy: camera=(self), microphone=()');
+$apiOrigin = getenv('ECOSORT_API_ORIGIN') ?: 'http://127.0.0.1:8000';
+if ($apiOrigin !== 'same-origin' && !preg_match('#^https?://(?:[a-z0-9.-]+|\[[a-f0-9:]+\])(?::[0-9]{1,5})?$#iD', $apiOrigin)) {
+    $apiOrigin = 'http://127.0.0.1:8000';
+}
+$connections = "'self'";
+if ($apiOrigin !== 'same-origin') {
+    $connections .= ' ' . $apiOrigin . ' ' . str_replace(['https://', 'http://'], ['wss://', 'ws://'], $apiOrigin);
+}
 ?>
 <!doctype html>
 <html lang="en">
@@ -12,10 +20,14 @@ header('Permissions-Policy: camera=(self), microphone=()');
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Identify waste from a photo and get material-specific sorting guidance.">
   <meta name="theme-color" content="#F6F8F3">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; worker-src 'self'; object-src 'none'; base-uri 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; worker-src 'self'; connect-src <?= htmlspecialchars($connections, ENT_QUOTES, 'UTF-8') ?>; object-src 'none'; base-uri 'self'">
+  <meta name="ecosort-api" content="<?= htmlspecialchars($apiOrigin, ENT_QUOTES, 'UTF-8') ?>">
   <title><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?> · EcoSort</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/css/styles.css">
+  <?php if (is_file(__DIR__ . '/../assets/recognition/scanner.css')): ?>
+  <link rel="stylesheet" href="assets/recognition/scanner.css">
+  <?php endif; ?>
   <script src="assets/js/data.js" defer></script>
   <script src="assets/js/storage.js" defer></script>
   <script src="assets/js/pages.js" defer></script>
@@ -45,7 +57,7 @@ header('Permissions-Policy: camera=(self), microphone=()');
 
   <dialog id="about-dialog" class="modal" aria-labelledby="about-title">
     <div class="dialog-heading"><h2 id="about-title">About EcoSort</h2><button class="icon-button" data-action="close-dialog" aria-label="Close about EcoSort"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
-    <p>EcoSort analyzes photos in your browser to suggest plastic, paper, metal, or glass. Your latest result and saved scans stay in this browser.</p>
+    <p>The single-item scan suggests plastic, paper, metal, or glass in your browser. The multi-object scanner sends photos or camera frames to the AI service for detection and disposal guidance.</p>
     <p>Verify the material and check what your local collector accepts before recycling.</p>
     <button class="button primary full-width" data-action="close-dialog">Done</button>
   </dialog>

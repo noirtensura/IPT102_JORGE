@@ -9,6 +9,8 @@ import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
+const verifyRecognition = args.includes("--recognition");
+const cameraFixture = args.find(arg => arg.startsWith("--camera-fixture="))?.slice("--camera-fixture=".length);
 const base = new URL(args.find(arg => !arg.startsWith("--")) ?? "http://localhost/IPT_JORGE/");
 if (!base.pathname.endsWith("/")) base.pathname += "/";
 assert(["localhost", "127.0.0.1", "[::1]"].includes(base.hostname), "Run these checks against a local PHP server.");
@@ -61,6 +63,7 @@ const profile = mkdtempSync(join(tmpdir(), "ecosort-check-"));
 const chrome = spawn(browser, [
   "--headless=new", "--no-first-run", "--disable-extensions", "--disable-background-networking",
   "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream",
+  ...(cameraFixture ? [`--use-file-for-fake-video-capture=${resolve(cameraFixture)}`] : []),
   "--remote-debugging-port=0", `--user-data-dir=${profile}`, "about:blank",
   ...(process.getuid?.() === 0 ? ["--no-sandbox"] : []),
 ], { stdio: "ignore", windowsHide: true });
@@ -73,7 +76,14 @@ let send;
 
 async function connect() {
   const portFile = join(profile, "DevToolsActivePort");
-  const port = await waitFor(() => existsSync(portFile) && readFileSync(portFile, "utf8").split(/\r?\n/)[0], "Chrome devtools did not start.");
+  const port = await waitFor(() => {
+    try {
+      return readFileSync(portFile, "utf8").split(/\r?\n/)[0];
+    } catch (error) {
+      if (!["ENOENT", "EBUSY"].includes(error.code)) throw error;
+      return false;
+    }
+  }, "Chrome devtools did not start.");
   const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
   socket = new WebSocket(targets.find(target => target.type === "page").webSocketDebuggerUrl);
   await once(socket, "open", { signal: AbortSignal.timeout(10000) });
@@ -144,11 +154,11 @@ async function setField(selector, value, event = "change") {
   }, selector, value, event);
 }
 
-async function uploadFixture(name) {
+async function uploadFixture(name, input = "#image-file", preview = ".preview-image") {
   const { root: document } = await send("DOM.getDocument");
-  const { nodeId } = await send("DOM.querySelector", { nodeId: document.nodeId, selector: "#image-file" });
+  const { nodeId } = await send("DOM.querySelector", { nodeId: document.nodeId, selector: input });
   await send("DOM.setFileInputFiles", { nodeId, files: [join(root, "tests", "fixtures", `${name}.jpg`)] });
-  await waitFor(() => exists(".preview-image"), `Photo preview failed: ${name}`);
+  await waitFor(() => exists(preview), `Photo preview failed: ${name}`);
 }
 
 async function analyzeFixture(name, material = name) {
@@ -395,6 +405,67 @@ try {
   await open("overview.php", "overview");
   assert.equal(await content(".overview-summary h2"), "No recent result");
   console.log("PASS confirmed history deletion survives reload");
+
+  if (verifyRecognition) {
+    const recognition = "#recognition-root";
+    const cameraButton = name => evaluate(name => {
+      const button = [...document.querySelectorAll("#recognition-root button")].find(candidate => candidate.textContent === name);
+      if (!button || button.disabled) throw new Error(`Camera control unavailable: ${name}`);
+      button.click();
+    }, name);
+    await viewport(1280, 850);
+    await open("scan.php", "scan");
+    await click('a[href="recognition.php"]');
+    await currentRoute("recognition");
+    await waitFor(() => exists('.recognition-status [data-available="true"]'), "Detection service did not become ready", 35000);
+    await uploadFixture("metal", `${recognition} input[type="file"]`, ".recognition-media img");
+    await click(".recognition-controls .primary");
+    await waitFor(() => exists(".recognition-results"), "The recognition result did not arrive", 35000);
+    assert.match(await content(".recognition-result h3"), /aluminum can/i);
+    assert(await exists(".recognition-box"), "The real prediction should produce a box");
+    assert(await evaluate(() => {
+      const image = document.querySelector(".recognition-media img").getBoundingClientRect();
+      const box = document.querySelector(".recognition-box").getBoundingClientRect();
+      return box.left > image.left && box.right < image.right && box.top > image.top && box.bottom < image.bottom;
+    }), "The detection box should align with the visible image");
+    await screenshot("recognition-desktop");
+    await setField(".recognition-correction select", "residual_manual");
+    await click(".recognition-correction button");
+    await waitFor(async () => (await content(".recognition-category")) === "Residual", "Manual correction did not change guidance");
+    for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [1280, 850]]) {
+      await viewport(width, height);
+      assert(await evaluate(() => [document.documentElement, document.querySelector("main")].every(region => region.scrollWidth <= region.clientWidth + 1)), `Recognition has horizontal overflow at ${width}px`);
+      if (width === 390) await screenshot("recognition-mobile");
+    }
+    await evaluate(async () => {
+      const response = await fetch("tests/fixtures/unknown.jpg");
+      const dataTransfer = new DataTransfer();
+      dataTransfer.items.add(new File([await response.blob()], "unknown.jpg", { type: "image/jpeg" }));
+      document.querySelector(".recognition-viewport").dispatchEvent(new DragEvent("drop", { bubbles: true, dataTransfer }));
+    });
+    await waitFor(async () => (await content(".recognition-controls .file-info")) === "unknown.jpg", "Dropped image did not open");
+    await click(".recognition-controls .primary");
+    await waitFor(async () => (await content(".recognition-result .fine-print"))?.includes("Tentative match"), "The low-confidence result did not show as tentative", 35000);
+    await click("#recognition-tab-camera");
+    await cameraButton("Start camera");
+    await waitFor(async () => (await content(".recognition-controls [role=status]")) === "Live detection active", "Camera frames did not reach the detector", 35000);
+    if (cameraFixture) await waitFor(() => exists('.recognition-box[data-tentative="false"]'), "Replayed waste frame did not stabilize");
+    await cameraButton("Pause scanning");
+    await waitFor(() => exists(".recognition-results"), "Paused frame is missing results");
+    await cameraButton("Rescan");
+    await waitFor(() => exists(".recognition-media img"), "Rescan did not receive another frame", 35000);
+    await evaluate(() => { window.ecosortTestTrack = document.querySelector("video").srcObject.getVideoTracks()[0]; });
+    await cameraButton("Capture photo");
+    await waitFor(() => evaluate(() => window.ecosortTestTrack.readyState === "ended"), "Capturing did not release the camera");
+    assert(await exists(".recognition-results"));
+    await cameraButton("Rescan");
+    await waitFor(() => exists(".recognition-media img"), "Capture rescan did not receive another frame", 35000);
+    await evaluate(() => { window.ecosortTestTrack = document.querySelector("video").srcObject.getVideoTracks()[0]; });
+    await click('.nav-link[href="scan.php"]');
+    await currentRoute("scan");
+    await waitFor(() => evaluate(() => window.ecosortTestTrack.readyState === "ended"), "Navigation did not release the camera");
+    console.log("PASS AI upload and drag-and-drop, box alignment, correction, uncertain results, responsive layout, camera controls, and track release");
+  }
 } finally {
   if (socket?.readyState === WebSocket.OPEN) {
     await Promise.race([send("Browser.close").catch(() => {}), delay(500)]);

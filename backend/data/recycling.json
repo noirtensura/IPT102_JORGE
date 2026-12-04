@@ -1,0 +1,380 @@
+{
+  "classes": {
+    "aluminumCan_awss": {
+      "object_name": "Aluminum can",
+      "material_type": "Metal",
+      "waste_category": "recyclable",
+      "description": "A beverage or food can.",
+      "preparation_instructions": "Empty, rinse, and dry the can.",
+      "disposal_method": "Bring accepted clean metals to a materials recovery facility (MRF) or junk shop.",
+      "recycling_instructions": "Check if the collector prefers pieces whole, flattened, or bundled.",
+      "upcycling_ideas": [
+        "Use a smooth-edged, clean can as a desk organizer."
+      ],
+      "safety_precautions": "Avoid sharp edges and keep small pieces away from children.",
+      "environmental_benefits": "Metal recovery reduces the need for newly mined material.",
+      "recyclability_conditions": "The can must be clean and empty. Aerosol and chemical containers need separate guidance."
+    },
+    "aluminumFoil_awss": {
+      "object_name": "Aluminum foil",
+      "material_type": "Aluminum",
+      "waste_category": "unknown",
+      "description": "Sheet or crumpled aluminum foil.",
+      "preparation_instructions": "Remove food and keep the foil dry.",
+      "disposal_method": "Ask about clean foil locally. Put unaccepted or greasy foil with residuals.",
+      "recycling_instructions": "Follow the collector’s requirements for combining clean pieces.",
+      "upcycling_ideas": [
+        "Use intact, clean foil for a non-food craft."
+      ],
+      "safety_precautions": "Avoid torn edges.",
+      "environmental_benefits": "Accepted foil returns recoverable aluminum to the recycling stream.",
+      "recyclability_conditions": "Grease, plastic backing, and local rules can prevent recovery."
+    },
+    "apple_awss": {
+      "object_name": "Apple",
+      "material_type": "Organic matter",
+      "waste_category": "biodegradable",
+      "description": "An apple or apple scraps.",
+      "preparation_instructions": "Remove stickers and packaging.",
+      "disposal_method": "Use accepted barangay organics collection or a suitable home compost system.",
+      "recycling_instructions": "Keep the scraps separate from plastic and treated materials.",
+      "upcycling_ideas": [
+        "Chop plain scraps for a managed compost bin."
+      ],
+      "safety_precautions": "Keep spoiled waste away from pets and wash your hands after handling.",
+      "environmental_benefits": "Composting suitable scraps returns organic matter to soil.",
+      "recyclability_conditions": "Compost plain fruit where accepted."
+    },
+    "banana_awss": {
+      "object_name": "Banana",
+      "material_type": "Organic matter",
+      "waste_category": "biodegradable",
+      "description": "A banana or banana peel.",
+      "preparation_instructions": "Remove stickers and packaging.",
+      "disposal_method": "Use accepted barangay organics collection or a suitable home compost system.",
+      "recycling_instructions": "Keep the scraps separate from plastic and treated materials.",
+      "upcycling_ideas": [
+        "Chop plain peels for a managed compost bin."
+      ],
+      "safety_precautions": "Keep spoiled waste away from pets and wash your hands after handling.",
+      "environmental_benefits": "Composting suitable scraps returns organic matter to soil.",
+      "recyclability_conditions": "Compost plain fruit where accepted."
+    },
+    "battery_awss": {
+      "object_name": "Battery",
+      "material_type": "Battery metals and chemicals",
+      "waste_category": "special",
+      "description": "A battery whose chemistry needs to be checked separately.",
+      "preparation_instructions": "Keep it dry and separate from metal. Ask the collector how to isolate the terminals.",
+      "disposal_method": "Take it to a battery collection point or ask the LGU about special-waste collection.",
+      "recycling_instructions": "Use a collector that accepts the battery type.",
+      "upcycling_ideas": [],
+      "safety_precautions": "Keep away from children. Ask the LGU or a qualified handler about a damaged or leaking battery.",
+      "environmental_benefits": "Separate handling helps contain hazardous materials and recover metals.",
+      "recyclability_conditions": "Collection depends on chemistry and condition."
+    },
+    "bolt_awss": {
+      "object_name": "Bolt",
+      "material_type": "Metal",
+      "waste_category": "recyclable",
+      "description": "A threaded metal fastener.",
+      "preparation_instructions": "Clean and dry it. Collect small parts securely.",
+      "disposal_method": "Bring accepted clean metals to a materials recovery facility (MRF) or junk shop.",
+      "recycling_instructions": "Check if the collector prefers pieces whole, flattened, or bundled.",
+      "upcycling_ideas": [
+        "Reuse a sound bolt with a matching nut."
+      ],
+      "safety_precautions": "Avoid sharp edges and keep small pieces away from children.",
+      "environmental_benefits": "Metal recovery reduces the need for newly mined material.",
+      "recyclability_conditions": "Oil, small size, and attached materials can affect acceptance."
+    },
+    "bottle_awss": {
+      "object_name": "Bottle",
+      "material_type": "Material needs confirmation",
+      "waste_category": "unknown",
+      "description": "A bottle that could be plastic, glass, or another material.",
+      "preparation_instructions": "Check the material, markings, and former contents.",
+      "disposal_method": "Choose the matching material guide after checking the item. Ask the LGU about chemical bottles.",
+      "recycling_instructions": "Local collectors set different requirements for plastic and glass.",
+      "upcycling_ideas": [],
+      "safety_precautions": "Avoid handling broken glass or chemical residue with bare hands.",
+      "environmental_benefits": "Sorting by verified material helps keep recycling streams clean.",
+      "recyclability_conditions": "The detected shape alone cannot establish material or recyclability."
+    },
+    "cigarette_awss": {
+      "object_name": "Cigarette or butt",
+      "material_type": "Filter fibers and residue",
+      "waste_category": "residual",
+      "description": "A cigarette or cigarette butt.",
+      "preparation_instructions": "Make sure it is fully extinguished and cool.",
+      "disposal_method": "Put cooled butts in the designated residual waste container.",
+      "recycling_instructions": "Keep butts out of compost and recyclables.",
+      "upcycling_ideas": [],
+      "safety_precautions": "Keep residue away from children and pets.",
+      "environmental_benefits": "Proper disposal keeps cigarette litter out of waterways.",
+      "recyclability_conditions": "Filters and residue are unsuitable for household recycling."
+    },
+    "egg_awss": {
+      "object_name": "Egg or shell",
+      "material_type": "Organic matter",
+      "waste_category": "biodegradable",
+      "description": "An egg or eggshell.",
+      "preparation_instructions": "Separate packaging and check rules for raw egg contents.",
+      "disposal_method": "Use accepted barangay organics collection or a suitable home compost system.",
+      "recycling_instructions": "Keep the scraps separate from plastic and treated materials.",
+      "upcycling_ideas": [
+        "Crush clean shells for a managed compost bin."
+      ],
+      "safety_precautions": "Keep spoiled waste away from pets and wash your hands after handling.",
+      "environmental_benefits": "Composting suitable scraps returns organic matter to soil.",
+      "recyclability_conditions": "Home compost systems may exclude raw eggs. Ask the organics collector."
+    },
+    "foodContainer_awss": {
+      "object_name": "Food container",
+      "material_type": "Material needs confirmation",
+      "waste_category": "unknown",
+      "description": "A food container that may be plastic, coated paper, foam, or another material.",
+      "preparation_instructions": "Empty the contents. Confirm the material and wash it if appropriate.",
+      "disposal_method": "Use the guide for the verified material. Choose residual collection for contaminated containers with no recovery option.",
+      "recycling_instructions": "Ask about the material and whether lids are accepted.",
+      "upcycling_ideas": [
+        "Reuse a clean, intact container for non-food storage."
+      ],
+      "safety_precautions": "Avoid reusing degraded containers or chemical containers for food.",
+      "environmental_benefits": "Removing food residue protects other recyclables.",
+      "recyclability_conditions": "A recycling symbol alone does not establish local acceptance."
+    },
+    "juiceBox_awss": {
+      "object_name": "Juice carton",
+      "material_type": "Layered paper, plastic, and sometimes aluminum",
+      "waste_category": "unknown",
+      "description": "A beverage carton that needs a compatible recovery stream.",
+      "preparation_instructions": "Empty, rinse, and dry it. Check instructions for caps and flattening.",
+      "disposal_method": "Use an accepted carton program if available. Otherwise use residual collection.",
+      "recycling_instructions": "Keep cartons separate if your program requests it.",
+      "upcycling_ideas": [
+        "Turn a clean carton into a seedling pot with drainage."
+      ],
+      "safety_precautions": "Handle cut carton edges carefully.",
+      "environmental_benefits": "Dedicated facilities can recover usable fibers.",
+      "recyclability_conditions": "Carton acceptance varies by locality."
+    },
+    "leaf_awss": {
+      "object_name": "Leaf",
+      "material_type": "Organic matter",
+      "waste_category": "biodegradable",
+      "description": "A plant leaf.",
+      "preparation_instructions": "Separate it from packaging and other litter.",
+      "disposal_method": "Use accepted barangay organics collection or a suitable home compost system.",
+      "recycling_instructions": "Keep the scraps separate from plastic and treated materials.",
+      "upcycling_ideas": [
+        "Mix dry leaves with appropriate wet material in compost."
+      ],
+      "safety_precautions": "Keep spoiled waste away from pets and wash your hands after handling.",
+      "environmental_benefits": "Composting suitable scraps returns organic matter to soil.",
+      "recyclability_conditions": "Check local advice for treated, contaminated, or diseased leaves."
+    },
+    "nut_awss": {
+      "object_name": "Nut fastener",
+      "material_type": "Metal",
+      "waste_category": "recyclable",
+      "description": "A threaded metal fastener.",
+      "preparation_instructions": "Clean and dry it. Collect small parts securely.",
+      "disposal_method": "Bring accepted clean metals to a materials recovery facility (MRF) or junk shop.",
+      "recycling_instructions": "Check if the collector prefers pieces whole, flattened, or bundled.",
+      "upcycling_ideas": [
+        "Reuse a sound nut with a matching bolt."
+      ],
+      "safety_precautions": "Avoid sharp edges and keep small pieces away from children.",
+      "environmental_benefits": "Metal recovery reduces the need for newly mined material.",
+      "recyclability_conditions": "Oil, small size, and attached materials can affect acceptance."
+    },
+    "orange_awss": {
+      "object_name": "Orange",
+      "material_type": "Organic matter",
+      "waste_category": "biodegradable",
+      "description": "An orange or orange peel.",
+      "preparation_instructions": "Remove stickers and packaging.",
+      "disposal_method": "Use accepted barangay organics collection or a suitable home compost system.",
+      "recycling_instructions": "Keep the scraps separate from plastic and treated materials.",
+      "upcycling_ideas": [
+        "Chop suitable peel into a managed compost mix."
+      ],
+      "safety_precautions": "Keep spoiled waste away from pets and wash your hands after handling.",
+      "environmental_benefits": "Composting suitable scraps returns organic matter to soil.",
+      "recyclability_conditions": "Check whether your compost method accepts citrus and in what amounts."
+    },
+    "paperBag_awss": {
+      "object_name": "Paper bag",
+      "material_type": "Paper fiber",
+      "waste_category": "recyclable",
+      "description": "A paper shopping bag.",
+      "preparation_instructions": "Keep it clean and dry and remove non-paper attachments where practical.",
+      "disposal_method": "Place accepted paper with dry recyclables or bring it to an MRF or junk shop.",
+      "recycling_instructions": "Separate clean, uncoated paper from laminated, wet, or greasy items.",
+      "upcycling_ideas": [
+        "Reuse a sturdy bag for dry items."
+      ],
+      "safety_precautions": "Keep contaminated material separate.",
+      "environmental_benefits": "Recycling accepted paper recovers fibers.",
+      "recyclability_conditions": "Check local rules for coatings, tape, food stains, and wet paper."
+    },
+    "paperCup_awss": {
+      "object_name": "Paper cup",
+      "material_type": "Paper with a possible liner",
+      "waste_category": "unknown",
+      "description": "A cup that may have a plastic or wax lining.",
+      "preparation_instructions": "Empty it and separate the sleeve and lid.",
+      "disposal_method": "Use an accepted cup program. Otherwise use residual collection.",
+      "recycling_instructions": "Ask about lined cups before mixing them with paper.",
+      "upcycling_ideas": [
+        "Reuse a clean cup as a temporary seedling pot."
+      ],
+      "safety_precautions": "Avoid reusing a degraded cup for food or drinks.",
+      "environmental_benefits": "Separating lined cups protects clean paper recovery.",
+      "recyclability_conditions": "Lining, food residue, and access to a cup program affect recyclability."
+    },
+    "paper_awss": {
+      "object_name": "Paper",
+      "material_type": "Paper fiber",
+      "waste_category": "recyclable",
+      "description": "Loose paper.",
+      "preparation_instructions": "Keep it clean and dry and remove non-paper attachments where practical.",
+      "disposal_method": "Place accepted paper with dry recyclables or bring it to an MRF or junk shop.",
+      "recycling_instructions": "Separate clean, uncoated paper from laminated, wet, or greasy items.",
+      "upcycling_ideas": [
+        "Use blank sides for notes."
+      ],
+      "safety_precautions": "Keep contaminated material separate.",
+      "environmental_benefits": "Recycling accepted paper recovers fibers.",
+      "recyclability_conditions": "Check local rules for coatings, tape, food stains, and wet paper."
+    },
+    "plasticFoodPacket_awss": {
+      "object_name": "Plastic food packet",
+      "material_type": "Plastic film or multilayer packaging",
+      "waste_category": "residual",
+      "description": "A wrapper or packet used for food.",
+      "preparation_instructions": "Empty the packet and keep it separate from rigid plastics.",
+      "disposal_method": "Use residual collection unless a program confirms it accepts this exact film or sachet.",
+      "recycling_instructions": "Check material and rules for any dedicated film or sachet program.",
+      "upcycling_ideas": [],
+      "safety_precautions": "Keep bags and wrappers away from small children and pets.",
+      "environmental_benefits": "Separate films to protect accepted recyclables from contamination.",
+      "recyclability_conditions": "Dedicated collection may accept some clean films. Mixed layers and food residue typically limit recovery."
+    },
+    "plasticPacket_awss": {
+      "object_name": "Plastic packet",
+      "material_type": "Plastic film or multilayer packaging",
+      "waste_category": "residual",
+      "description": "A flexible plastic packet or bag.",
+      "preparation_instructions": "Empty the packet and keep it separate from rigid plastics.",
+      "disposal_method": "Use residual collection unless a program confirms it accepts this exact film or sachet.",
+      "recycling_instructions": "Check material and rules for any dedicated film or sachet program.",
+      "upcycling_ideas": [],
+      "safety_precautions": "Keep bags and wrappers away from small children and pets.",
+      "environmental_benefits": "Separate films to protect accepted recyclables from contamination.",
+      "recyclability_conditions": "Dedicated collection may accept some clean films. Mixed layers and food residue typically limit recovery."
+    }
+  },
+  "manual": {
+    "unknown": {
+      "object_name": "Unknown item",
+      "material_type": "Unconfirmed",
+      "waste_category": "unknown",
+      "description": "Check the item’s identity and material.",
+      "preparation_instructions": "Retake the photo in good light or check its markings.",
+      "disposal_method": "Keep it separate while checking your barangay or LGU guidance.",
+      "recycling_instructions": "Use the material guide once you can identify it.",
+      "upcycling_ideas": [],
+      "safety_precautions": "Keep possible sharps, chemicals, or e-waste separate and ask the LGU how to handle them.",
+      "environmental_benefits": "Accurate sorting helps avoid contamination.",
+      "recyclability_conditions": "Disposal depends on the material and item condition."
+    },
+    "plastic_manual": {
+      "object_name": "Rigid plastic",
+      "material_type": "Plastic",
+      "waste_category": "unknown",
+      "description": "A rigid plastic item identified by the user.",
+      "preparation_instructions": "Empty, rinse, and dry it. Check the resin marking.",
+      "disposal_method": "Bring it to an MRF or junk shop if it accepts the type. Choose residual collection if rejected.",
+      "recycling_instructions": "Ask which resin types, shapes, colors, and lids are accepted.",
+      "upcycling_ideas": [
+        "Reuse a clean, intact container for non-food supplies."
+      ],
+      "safety_precautions": "Keep chemical containers out of food reuse.",
+      "environmental_benefits": "Recovery of accepted plastic keeps the material in use.",
+      "recyclability_conditions": "Plastic type and local acceptance determine recovery."
+    },
+    "glass_manual": {
+      "object_name": "Glass bottle or jar",
+      "material_type": "Glass",
+      "waste_category": "recyclable",
+      "description": "A glass container identified by the user.",
+      "preparation_instructions": "Empty, rinse, and dry it. Separate the lid if required.",
+      "disposal_method": "Bring accepted glass to a collector. Ask the LGU how to handle broken glass.",
+      "recycling_instructions": "Separate container glass from mirrors, ceramics, and bulbs.",
+      "upcycling_ideas": [
+        "Reuse an intact jar for dry storage."
+      ],
+      "safety_precautions": "Contain broken glass in a rigid labeled container and follow collector guidance.",
+      "environmental_benefits": "Glass recovery can reduce demand for new raw materials.",
+      "recyclability_conditions": "Acceptance depends on glass type, condition, and collector."
+    },
+    "cardboard_manual": {
+      "object_name": "Cardboard",
+      "material_type": "Cardboard fiber",
+      "waste_category": "recyclable",
+      "description": "Dry cardboard packaging identified by the user.",
+      "preparation_instructions": "Keep it clean and dry and remove non-paper attachments where practical.",
+      "disposal_method": "Place accepted paper with dry recyclables or bring it to an MRF or junk shop.",
+      "recycling_instructions": "Separate clean, uncoated paper from laminated, wet, or greasy items.",
+      "upcycling_ideas": [
+        "Reuse clean cardboard as dividers or cushioning."
+      ],
+      "safety_precautions": "Keep contaminated material separate.",
+      "environmental_benefits": "Recycling accepted paper recovers fibers.",
+      "recyclability_conditions": "Check local rules for coatings, tape, food stains, and wet paper."
+    },
+    "ewaste_manual": {
+      "object_name": "Electronic waste",
+      "material_type": "Mixed electronic materials",
+      "waste_category": "special",
+      "description": "An electronic item identified by the user.",
+      "preparation_instructions": "Keep it dry and intact. Ask the collector about removable batteries.",
+      "disposal_method": "Ask the LGU or a qualified e-waste collector where to take it.",
+      "recycling_instructions": "Send devices and accessories to a program that accepts them.",
+      "upcycling_ideas": [],
+      "safety_precautions": "Avoid opening equipment or removing a swollen battery.",
+      "environmental_benefits": "Dedicated recovery protects people and recovers usable materials.",
+      "recyclability_conditions": "Collection depends on device type and condition."
+    },
+    "residual_manual": {
+      "object_name": "Residual waste",
+      "material_type": "Contaminated or unaccepted material",
+      "waste_category": "residual",
+      "description": "An item unsuitable for the local collection and recovery streams.",
+      "preparation_instructions": "Separate ordinary food residue if practical.",
+      "disposal_method": "Put it in the designated residual waste container.",
+      "recycling_instructions": "Check if a dedicated program takes the exact item.",
+      "upcycling_ideas": [],
+      "safety_precautions": "Use separate collection for batteries, electronics, chemicals, and sharps.",
+      "environmental_benefits": "Separation protects clean recyclables.",
+      "recyclability_conditions": "Local programs and item condition determine recoverability."
+    },
+    "organics_manual": {
+      "object_name": "Food or garden scraps",
+      "material_type": "Organic matter",
+      "waste_category": "biodegradable",
+      "description": "Food or plant waste identified by the user.",
+      "preparation_instructions": "Remove stickers, bags, and non-organic material.",
+      "disposal_method": "Use accepted barangay organics collection or a suitable home compost system.",
+      "recycling_instructions": "Keep the scraps separate from plastic and treated materials.",
+      "upcycling_ideas": [
+        "Turn accepted scraps into compost in a managed system."
+      ],
+      "safety_precautions": "Keep spoiled waste away from pets and wash your hands after handling.",
+      "environmental_benefits": "Composting suitable scraps returns organic matter to soil.",
+      "recyclability_conditions": "Home and municipal programs accept different scraps."
+    }
+  }
+}

@@ -4,3 +4,8 @@ artifacts/
 .env
 .env.*
 !.env.example
+.venv/
+__pycache__/
+node_modules/
+assets/recognition/
+backend/models/*.pt

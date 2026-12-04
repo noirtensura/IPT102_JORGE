@@ -3,12 +3,13 @@
 const routes = {
   landing: { file: "landingpage.php", title: "Welcome" },
   scan: { file: "scan.php", title: "Scan Waste" },
+  recognition: { file: "recognition.php", title: "AI Waste Scanner" },
   result: { file: "scan-result.php", title: "Scan Result" },
   overview: { file: "overview.php", title: "Overview" },
   history: { file: "history.php", title: "History" },
   guide: { file: "waste-guide.php", title: "Waste Guide" },
 };
-const pages = { landing: landingPage, scan: scanPage, result: resultPage, overview: overviewPage, history: historyPage, guide: guidePage };
+const pages = { landing: landingPage, scan: scanPage, recognition: recognitionPage, result: resultPage, overview: overviewPage, history: historyPage, guide: guidePage };
 const state = {
   records: [], result: null, saving: false, clearing: false,
   mode: "upload", candidate: null, camera: "off", processing: false, reading: false, scanError: "",
@@ -19,6 +20,7 @@ const bottomNav = document.querySelector("#bottom-nav");
 const imageUrls = new Map();
 let toastTimer;
 let route;
+let unmountRecognition;
 let historyRowsPerPage = 1;
 const historyResizeObserver = new ResizeObserver(() => {
   const list = main.querySelector("#history-list");
@@ -62,6 +64,8 @@ function render(focus = false) {
   const nextRoute = routeFromPath(location.pathname) ?? "landing";
   if (route === "scan" && nextRoute !== "scan") stopScanner();
   if (route === "landing") stopWalkthrough();
+  unmountRecognition?.();
+  unmountRecognition = undefined;
   historyResizeObserver.disconnect();
   route = nextRoute;
   if (route === "guide") {
@@ -74,13 +78,22 @@ function render(focus = false) {
   document.body.dataset.route = route;
   bottomNav.hidden = route === "landing";
   document.querySelector("#page-label").textContent = title;
-  const activeFile = routes[route === "result" ? "scan" : route].file;
+  const activeFile = routes[route === "result" || route === "recognition" ? "scan" : route].file;
   bottomNav.querySelectorAll(".nav-link").forEach(link => {
     if (link.getAttribute("href") === activeFile) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   });
   main.innerHTML = pages[route]();
   if (route === "scan") attachCameraPreview();
+  if (route === "recognition") {
+    const container = main.querySelector("#recognition-root");
+    const moduleUrl = new URL("assets/recognition/scanner.js", document.baseURI);
+    import(moduleUrl.href).then(({ mountScanner }) => {
+      if (container.isConnected) unmountRecognition = mountScanner(container);
+    }).catch(() => {
+      if (container.isConnected) container.innerHTML = '<p class="panel" role="alert">The AI scanner assets could not load. Build the frontend and reload, or return to the <a class="text-link" href="scan.php">single-item scan</a>.</p>';
+    });
+  }
   if (route === "landing") setupWalkthrough();
   if (route === "history") {
     updateHistory();

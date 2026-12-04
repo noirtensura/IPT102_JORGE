@@ -78,7 +78,7 @@ function scanPreview() {
 
 function scanPage() {
   const busy = state.reading || state.processing || state.camera === "opening";
-  return `<section id="scan-screen" class="scan-page">${pageHeading("Scan an item", "Take or upload a clear photo of one item.")}
+  return `<section id="scan-screen" class="scan-page">${pageHeading("Scan an item", '<a class="scan-alternate" href="recognition.php">Open multi-object scanner</a>')}
     <section class="panel scan-panel" aria-label="Waste scanner">
       <div class="mode-tabs" role="tablist" aria-label="Image source">
         <button class="mode-tab" id="upload-tab" role="tab" aria-selected="${state.mode === "upload"}" aria-controls="scan-preview-panel" tabindex="${state.mode === "upload" ? "0" : "-1"}" data-mode="upload">${icon("upload")}Upload photo</button>
@@ -101,6 +101,12 @@ function scanPage() {
         </div>` : ""}
       </div>
     </section>
+  </section>`;
+}
+
+function recognitionPage() {
+  return `<section class="recognition-page">${pageHeading("AI waste scanner", "Detect several items in a photo or with your camera.", '<a class="text-link" href="scan.php">Single-item scan</a>')}
+    <div id="recognition-root"><p class="panel" role="status">Loading scanner…</p></div>
   </section>`;
 }
 
