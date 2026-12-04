@@ -1,4 +1,6 @@
 import hashlib
+import json
+import logging
 import math
 
 import numpy as np
@@ -7,12 +9,19 @@ from PIL import Image, ImageOps
 from . import config
 
 
+log = logging.getLogger(__name__)
 CANDIDATES = ("cigarette_awss", "banana_awss", "paperCup_awss")
 PROMPTS = (
     "a photo of a used cigarette butt", "a photo of a discarded cigarette filter", "a photo of a smoked cigarette stub",
     "a photo of a banana fruit", "a photo of a banana peel", "a photo of a banana skin",
     "a photo of a disposable paper drinking cup", "a photo of a takeaway coffee cup", "a photo of a paper beverage cup",
     "a photo of a piece of plastic litter", "a photo of a scrap of paper", "a photo of a metal bolt",
+)
+BOTTLE_PROMPTS = (
+    "a photo of a crushed plastic water bottle", "a photo of an empty plastic drink bottle with a cap",
+    "a photo of a glass beverage bottle", "a photo of a piece of plastic wrapper or a bag",
+    "a photo of an empty plastic snack packet", "a photo of an aluminum drink can",
+    "a photo of a disposable cup", "a photo of a plastic food container",
 )
 MIN_LOGIT_MARGIN = 2.0
 MEAN = np.array([0.48145466, 0.4578275, 0.40821073], dtype=np.float32)
@@ -48,11 +57,29 @@ class VisualCheck:
         self.model = InferenceSession(str(config.VERIFIER_MODEL), sess_options=options, providers=["CPUExecutionProvider"])
         tokenizer = Tokenizer.from_file(str(config.VERIFIER_TOKENIZER))
         tokenizer.enable_padding(pad_id=49407, pad_token="<|endoftext|>")
-        encoded = tokenizer.encode_batch(list(PROMPTS))
-        self.text = {
-            "input_ids": np.array([item.ids for item in encoded], dtype=np.int64),
-            "attention_mask": np.array([item.attention_mask for item in encoded], dtype=np.int64),
-        }
+
+        def text_inputs(prompts):
+            encoded = tokenizer.encode_batch(list(prompts))
+            return {
+                "input_ids": np.array([item.ids for item in encoded], dtype=np.int64),
+                "attention_mask": np.array([item.attention_mask for item in encoded], dtype=np.int64),
+            }
+
+        self.text = text_inputs(PROMPTS)
+        self.bottle_text = text_inputs(BOTTLE_PROMPTS)
+        self.robot_bottle = None
+        try:
+            path = config.ROOT / "data" / "robot-bottle.json"
+            artifact = json.loads(path.read_text(encoding="utf-8"))
+            weights = np.asarray(artifact["weights"], dtype=np.float32)
+            bias, threshold = float(artifact["bias"]), float(artifact["threshold"])
+            if weights.shape != (513,) or not np.isfinite(weights).all() or not math.isfinite(bias) or not 0.5 < threshold < 1:
+                raise ValueError("Invalid bottle verifier parameters.")
+            self.robot_bottle = weights, bias, threshold
+        except FileNotFoundError:
+            pass
+        except (OSError, ValueError, TypeError, KeyError) as exc:
+            log.warning("Robot bottle verifier unavailable: %s", exc)
 
     def classify(self, image: np.ndarray, boxes: list[list[float]]) -> list[tuple[str, float] | None]:
         checks = []
@@ -71,4 +98,22 @@ class VisualCheck:
                     continue
                 relative_score = float(1 / np.exp(group_logits - group_logits[best]).sum())
                 checks.append((CANDIDATES[best], relative_score))
+        return checks
+
+    def bottle_features(self, crops: np.ndarray) -> np.ndarray:
+        embeddings, logits = self.model.run(["image_embeds", "logits_per_image"], {**self.bottle_text, "pixel_values": crops})
+        embeddings /= np.maximum(np.linalg.norm(embeddings, axis=1, keepdims=True), 1e-8)
+        text_margin = logits[:, :3].max(axis=1) - logits[:, 3:].max(axis=1)
+        return np.column_stack((embeddings, text_margin / 5))
+
+    def verify_bottles(self, image: np.ndarray, boxes: list[list[float]]) -> list[float | None]:
+        if self.robot_bottle is None:
+            return [None] * len(boxes)
+        weights, bias, threshold = self.robot_bottle
+        checks = []
+        for start in range(0, len(boxes), 4):
+            crops = np.stack([crop_tensor(image, box) for box in boxes[start:start + 4]])
+            logits = self.bottle_features(crops) @ weights + bias
+            scores = 1 / (1 + np.exp(-np.clip(logits, -60, 60)))
+            checks.extend(float(score) if score >= threshold else None for score in scores)
         return checks

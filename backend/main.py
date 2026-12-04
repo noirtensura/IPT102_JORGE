@@ -42,9 +42,11 @@ async def image_error(_request: Request, error: ImageError):
 @app.get("/api/health")
 async def health():
     ready = app.state.detector is not None
+    visual_check = app.state.detector.visual_check if ready else None
     return JSONResponse({
         "status": "ready" if ready else "unavailable", "model_loaded": ready,
-        "visual_check_loaded": ready and app.state.detector.visual_check is not None,
+        "visual_check_loaded": visual_check is not None,
+        "robot_bottle_check_loaded": visual_check is not None and visual_check.robot_bottle is not None,
         "model": "YOLO11n Waste Sorting v1.0.0", "threshold": config.CONFIDENCE,
         "class_count": len(CLASSES) if ready else 0,
     }, status_code=200 if ready else 503)

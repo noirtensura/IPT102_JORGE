@@ -11,21 +11,12 @@ const ICONS_PATH = join(ROOT, 'includes', 'icons.php');
 const ASSETS_DIR = join(ROOT, 'assets');
 
 const PAGES = [
-  'landingpage.php',
   'scan.php',
-  'recognition.php',
-  'scan-result.php',
-  'overview.php',
-  'history.php',
   'waste-guide.php',
 ];
 
-const REDIRECTS = new Map([
-  ['/', '/landingpage.php'],
-  ['/index.php', '/landingpage.php'],
-  ['/index.html', '/landingpage.php'],
-  ['/analytics.php', '/history.php'],
-]);
+const SCAN_ALIASES = new Set(['/', '/index.php', '/index.html', '/analytics.php', '/landingpage.php',
+  '/recognition.php', '/scan-result.php', '/overview.php', '/history.php']);
 
 const MIME_TYPES = {
   '.css': 'text/css; charset=utf-8',
@@ -120,7 +111,7 @@ function buildStaticSite({ buildFrontend }) {
         '<?= htmlspecialchars($apiOrigin, ENT_QUOTES, \'UTF-8\') ?>',
         escapeHtml(apiOrigin),
       )
-      .replace(
+      .replaceAll(
         '<?= htmlspecialchars($pageTitle, ENT_QUOTES, \'UTF-8\') ?>',
         escapeHtml(pageTitle),
       )
@@ -160,9 +151,8 @@ function serveStaticSite(port) {
     const pathname = decodeURIComponent(url.pathname);
     res.setHeader('Permissions-Policy', 'camera=(self), microphone=()');
 
-    const redirectTarget = REDIRECTS.get(pathname);
-    if (redirectTarget) {
-      res.writeHead(302, { Location: redirectTarget });
+    if (SCAN_ALIASES.has(pathname)) {
+      res.writeHead(302, { Location: '/scan.php' });
       res.end();
       return;
     }

@@ -1,16 +1,9 @@
 import { useEffect, useState, type RefObject } from 'react';
-import { openCameraSocket } from '../services/api';
-import type { Box, DetectionResponse, Frame } from '../types';
-
-function overlap(a: Box, b: Box) {
-  const intersection = Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
-  return intersection / ((a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - intersection);
-}
+import { boxOverlap, mergeOverlappingDetections, openCameraSocket } from '../services/api';
+import type { DetectionResponse } from '../types';
 
 export default function useCameraInference(video: RefObject<HTMLVideoElement | null>, running: boolean, onError: (message: string) => void) {
-  const [frame, setFrame] = useState<Frame>();
-  const url = frame?.url;
-  useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
+  const [frame, setFrame] = useState<{ photo: Blob; result: DetectionResponse; stable: boolean }>();
 
   useEffect(() => {
     if (!running) return;
@@ -69,18 +62,26 @@ export default function useCameraInference(video: RefObject<HTMLVideoElement | n
       pending = undefined;
       window.clearTimeout(timer);
       try {
-        const response = JSON.parse(event.data) as DetectionResponse | { status: number; error: string };
-        if ('error' in response) {
-          if (response.status === 429) return schedule(650);
-          return fail(response.error);
+        const reply = JSON.parse(event.data) as DetectionResponse | { status: number; error: string };
+        if ('error' in reply) {
+          if (reply.status === 429) {
+            previous = undefined;
+            setFrame(undefined);
+            return schedule(650);
+          }
+          return fail(reply.error);
         }
+        const response = mergeOverlappingDetections(reply);
         if (response.width !== captured.width || response.height !== captured.height) {
           return fail('The detection did not match its camera frame. Scan again to retry.');
         }
-        const stable = response.detections.map(item => previous?.detections.some(old =>
-          item.class_id === old.class_id && !old.uncertain && overlap(item.box, old.box) >= 0.4) ?? false);
+        const [item] = response.detections;
+        const [old] = previous?.detections ?? [];
+        const stable = response.width === previous?.width && response.height === previous.height &&
+          response.detections.length === 1 && previous.detections.length === 1 &&
+          item.class_id === old.class_id && item.uncertain === old.uncertain && boxOverlap(item.box, old.box) >= 0.4;
         previous = response;
-        setFrame({ url: URL.createObjectURL(captured.photo), width: captured.width, height: captured.height, result: response, stable });
+        setFrame({ photo: captured.photo, result: response, stable });
         schedule(Math.max(50, 400 - (performance.now() - sentAt)));
       } catch {
         fail('The service returned an unreadable frame result. Scan again to retry.');

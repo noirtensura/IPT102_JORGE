@@ -1,7 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import useCameraInference from '../hooks/useCameraInference';
-import useDetectionReview from '../hooks/useDetectionReview';
-import type { Catalog } from '../types';
+import type { Catalog, Frame } from '../types';
 import BoundingBoxOverlay from './BoundingBoxOverlay';
 import ScannerWorkspace from './ScannerWorkspace';
 
@@ -11,15 +10,11 @@ export default function CameraScanner({ catalog }: { catalog?: Catalog }) {
   const generation = useRef(0);
   const [opening, setOpening] = useState(false);
   const [started, setStarted] = useState(false);
-  const [running, setRunning] = useState(false);
+  const [captured, setCaptured] = useState<Frame>();
+  const [ratio, setRatio] = useState(4 / 3);
   const [error, setError] = useState('');
   const [devices, setDevices] = useState<MediaDeviceInfo[]>([]);
   const [device, setDevice] = useState('');
-  const fail = useCallback((message: string) => { setError(message); setRunning(false); }, []);
-  const { frame, clearFrame } = useCameraInference(video, running, fail);
-  const review = useDetectionReview(running ? undefined : frame?.result);
-  const count = frame?.result?.detections.length ?? 0;
-
   const release = useCallback(() => {
     generation.current++;
     stream.current?.getTracks().forEach(track => track.stop());
@@ -27,15 +22,36 @@ export default function CameraScanner({ catalog }: { catalog?: Catalog }) {
     if (video.current) video.current.srcObject = null;
   }, []);
 
+  const fail = useCallback((message: string) => {
+    release();
+    setOpening(false);
+    setStarted(false);
+    setError(message);
+  }, [release]);
+  const { frame, clearFrame } = useCameraInference(video, started, fail);
+  const result = captured?.result;
+  const detections = frame?.result.detections;
+  const count = detections?.length ?? 0;
+  const item = count === 1 && frame?.stable ? detections?.[0] : undefined;
+  const material = item && !item.uncertain ? item.material_type : undefined;
+  const canViewResult = !!item || (!!catalog && !!frame && count === 0);
+
+  useEffect(() => () => { if (captured) URL.revokeObjectURL(captured.url); }, [captured]);
+
   useEffect(() => {
+    const target = video.current;
+    function resizePreview() {
+      if (target?.videoWidth && target.videoHeight) setRatio(target.videoWidth / target.videoHeight);
+    }
     function pageHidden() {
       release();
       setStarted(false);
       setOpening(false);
-      setRunning(false);
     }
+    target?.addEventListener('resize', resizePreview);
     window.addEventListener('pagehide', pageHidden);
     return () => {
+      target?.removeEventListener('resize', resizePreview);
       window.removeEventListener('pagehide', pageHidden);
       release();
     };
@@ -45,9 +61,14 @@ export default function CameraScanner({ catalog }: { catalog?: Catalog }) {
     release();
     setOpening(false);
     setStarted(false);
-    setRunning(false);
     setError('');
-    if (!keepPhoto) clearFrame();
+    if (keepPhoto && frame) {
+      const { width, height } = frame.result;
+      setCaptured({ url: URL.createObjectURL(frame.photo), width, height, result: frame.result });
+    } else {
+      setCaptured(undefined);
+    }
+    clearFrame();
   }
 
   async function start(nextDevice = device) {
@@ -61,7 +82,7 @@ export default function CameraScanner({ catalog }: { catalog?: Catalog }) {
     try {
       const camera = await navigator.mediaDevices.getUserMedia({
         audio: false,
-        video: { width: { ideal: 960 }, height: { ideal: 720 },
+        video: { width: { ideal: 1280 }, height: { ideal: 720 }, aspectRatio: { ideal: 16 / 9 },
           ...(nextDevice ? { deviceId: { exact: nextDevice } } : { facingMode: { ideal: 'environment' } }) },
       });
       const target = video.current;
@@ -76,12 +97,10 @@ export default function CameraScanner({ catalog }: { catalog?: Catalog }) {
       const track = camera.getVideoTracks()[0];
       track?.addEventListener('ended', () => {
         if (stream.current !== camera) return;
-        stop(true);
-        setError('The camera disconnected. Reconnect it or upload a photo.');
+        fail('The camera disconnected. Reconnect it or upload a photo.');
       }, { once: true });
       setDevice(track?.getSettings().deviceId || nextDevice);
       setStarted(true);
-      setRunning(true);
       const available = await navigator.mediaDevices.enumerateDevices().catch(() => []);
       if (generation.current === token) setDevices(available.filter(item => item.kind === 'videoinput'));
     } catch (cause) {
@@ -97,43 +116,46 @@ export default function CameraScanner({ catalog }: { catalog?: Catalog }) {
     }
   }
 
-  return <ScannerWorkspace result={running ? undefined : frame?.result} catalog={catalog} review={review}>
-      <div className="recognition-viewport" aria-busy={opening}>
-        <video ref={video} muted playsInline autoPlay aria-label="Live camera preview"
-          className={started && !frame ? 'recognition-live' : 'recognition-video-source'} />
-        {frame && <BoundingBoxOverlay frame={frame} alt={running ? 'Most recently analyzed camera frame' : 'Captured camera frame'} reviewedItems={review.reviewedItems} />}
-        {!started && !frame && <div className="recognition-empty">
+  return <ScannerWorkspace result={result} catalog={catalog}>
+      <div className="recognition-viewport" data-live={started} aria-busy={opening}>
+        <div className={started ? 'recognition-media' : 'recognition-video-source'}
+          style={{ '--frame-ratio': ratio } as CSSProperties}>
+          <video ref={video} muted playsInline autoPlay aria-label="Live camera preview" />
+          {started && frame && <BoundingBoxOverlay result={frame.result} />}
+        </div>
+        {captured && <div className="recognition-media" style={{ '--frame-ratio': captured.width / captured.height } as CSSProperties}>
+          <img src={captured.url} alt="Captured camera frame" />
+        </div>}
+        {!started && !captured && <div className="recognition-empty">
           <span className="upload-emblem" aria-hidden="true"><svg className="icon"><use href="#i-camera" /></svg></span>
-          <h2>{opening ? 'Waiting for camera access…' : 'Point your camera at waste items'}</h2>
-          <p>Keep the items in good light and hold the camera steady.</p>
-          <button className="button primary" onClick={() => void start()} disabled={opening}>Start camera</button>
-          {opening && <button className="text-button" onClick={() => stop(false)}>Cancel</button>}
+          <h2>{opening ? 'Waiting for camera access…' : 'Scan one item'}</h2>
+          <p>Hold one item in the camera view.</p>
         </div>}
       </div>
-      {(started || frame) && <div className="recognition-controls">
-        <p className="fine-print" role="status">{running ? frame ? 'Live detection active' : 'Waiting for the first detection…' : started ? 'Live detection paused' : 'Camera stopped'}</p>
-        <div className="button-row">
-          {started && running ? <>
-            <button className="button primary" disabled={!frame} onClick={() => stop(true)}>Capture photo</button>
-            <button className="button secondary" onClick={() => setRunning(false)}>Pause scanning</button>
-          </> : <button className="button primary" onClick={() => {
-            if (!started) return void start();
-            clearFrame();
-            setError('');
-            setRunning(true);
-          }}>Rescan</button>}
-          {started && <button className="text-button" onClick={() => stop(false)}>Stop camera</button>}
-          {!started && frame && <button className="text-button" onClick={clearFrame}>Reset</button>}
+      <div className="recognition-controls recognition-camera-controls">
+        {started && <p className="fine-print" role="status">
+          {count > 1 ? 'More than one item detected. Leave one item in view.'
+            : material ? `Suggested material: ${material}`
+            : item ? 'Tentative match. Hold the item steady or view the result.'
+            : 'Hold one item steady in view.'}
+        </p>}
+        <div className="recognition-actions">
+          {started ? <button className="button primary" disabled={!canViewResult} onClick={() => stop(true)}>
+            View result
+          </button> : <button className="button primary" onClick={() => void start()} disabled={opening}>
+            {captured ? 'Scan another item' : 'Start camera'}
+          </button>}
+          {(started || opening) && <button className="icon-button" onClick={() => stop(false)}
+            aria-label={started ? 'Stop camera' : 'Cancel'} title={started ? 'Stop camera' : 'Cancel'}>
+            <svg className="icon" aria-hidden="true"><use href="#i-close" /></svg>
+          </button>}
         </div>
         {started && devices.length > 1 && <label className="field recognition-camera-choice"><span>Camera</span>
           <select value={device} onChange={event => void start(event.currentTarget.value)}>
             {devices.map((item, index) => <option key={item.deviceId} value={item.deviceId}>{item.label || `Camera ${index + 1}`}</option>)}
           </select>
         </label>}
-      </div>}
+      </div>
       {error && <p className="upload-error" role="alert">{error}</p>}
-      {running && frame?.result && <p className="fine-print recognition-note">
-          {count ? `${count} ${count === 1 ? 'suggestion' : 'suggestions'} · Capture to review.` : 'No supported objects in the latest frame.'}
-      </p>}
   </ScannerWorkspace>;
 }

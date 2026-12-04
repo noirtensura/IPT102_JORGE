@@ -45,49 +45,54 @@
       "redirects": [
         {
           "source": "/",
-          "destination": "/landingpage.php",
+          "destination": "/scan.php",
           "statusCode": 302
         },
         {
           "source": "/index.php",
-          "destination": "/landingpage.php",
+          "destination": "/scan.php",
           "statusCode": 302
         },
         {
           "source": "/index.html",
-          "destination": "/landingpage.php",
+          "destination": "/scan.php",
           "statusCode": 302
         },
         {
           "source": "/analytics.php",
-          "destination": "/history.php",
+          "destination": "/scan.php",
+          "statusCode": 302
+        },
+        {
+          "source": "/landingpage.php",
+          "destination": "/scan.php",
+          "statusCode": 302
+        },
+        {
+          "source": "/recognition.php",
+          "destination": "/scan.php",
+          "statusCode": 302
+        },
+        {
+          "source": "/scan-result.php",
+          "destination": "/scan.php",
+          "statusCode": 302
+        },
+        {
+          "source": "/overview.php",
+          "destination": "/scan.php",
+          "statusCode": 302
+        },
+        {
+          "source": "/history.php",
+          "destination": "/scan.php",
           "statusCode": 302
         }
       ],
       "rewrites": [
         {
-          "source": "/landingpage.php",
-          "destination": "/landingpage.html"
-        },
-        {
           "source": "/scan.php",
           "destination": "/scan.html"
-        },
-        {
-          "source": "/recognition.php",
-          "destination": "/recognition.html"
-        },
-        {
-          "source": "/scan-result.php",
-          "destination": "/scan-result.html"
-        },
-        {
-          "source": "/overview.php",
-          "destination": "/overview.html"
-        },
-        {
-          "source": "/history.php",
-          "destination": "/history.html"
         },
         {
           "source": "/waste-guide.php",

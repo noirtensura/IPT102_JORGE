@@ -80,7 +80,8 @@ def check_visual_examples():
 
 
 def main():
-    assert call("/api/health")["model_loaded"]
+    health = call("/api/health")
+    assert health["model_loaded"]
     assert len(call("/api/classes")["classes"]) == 19
     for label, category in {
         "battery_awss": "special", "banana_awss": "biodegradable", "paper_awss": "recyclable",
@@ -121,6 +122,9 @@ def main():
         confident = [hit for hit in multi["detections"] if not hit["uncertain"]]
         assert any(hit["label"] == "aluminumCan_awss" and iou(hit["box"], [111, 97, 249, 265]) > 0.5 for hit in confident), multi
         assert any(iou(hit["box"], [379, 95, 603, 335]) > 0.5 for hit in confident), multi
+        if health["robot_bottle_check_loaded"]:
+            assert any(hit["label"] == "bottle_awss" and iou(hit["box"], [379, 95, 603, 335]) > 0.5
+                       for hit in confident), multi
         print("Two-object scene labels:", [hit["label"] for hit in confident])
 
     blank = call("/api/detect", encode(Image.new("RGB", (160, 160), "black"), "JPEG"))

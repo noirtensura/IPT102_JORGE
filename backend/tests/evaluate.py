@@ -9,7 +9,7 @@ from statistics import mean, median
 from urllib.request import Request, urlopen
 
 
-FIXTURES = Path(__file__).resolve().parents[2] / "tests" / "fixtures"
+FIXTURES = Path(__file__).resolve().parents[2] / "scripts" / "tests" / "fixtures"
 
 
 def iou(a, b):

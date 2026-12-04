@@ -90,11 +90,11 @@
     },
     "bottle_awss": {
       "object_name": "Bottle",
-      "material_type": "Material needs confirmation",
+      "material_type": "Plastic or glass",
       "waste_category": "unknown",
       "description": "A bottle that could be plastic, glass, or another material.",
       "preparation_instructions": "Check the material, markings, and former contents.",
-      "disposal_method": "Choose the matching material guide after checking the item. Ask the LGU about chemical bottles.",
+      "disposal_method": "Bring accepted plastic bottles to a materials recovery facility (MRF) or junk shop. Bring accepted glass bottles to a glass collector. Ask the LGU about chemical bottles or broken glass.",
       "recycling_instructions": "Local collectors set different requirements for plastic and glass.",
       "upcycling_ideas": [],
       "safety_precautions": "Avoid handling broken glass or chemical residue with bare hands.",
@@ -131,10 +131,10 @@
     },
     "foodContainer_awss": {
       "object_name": "Food container",
-      "material_type": "Material needs confirmation",
+      "material_type": "Material varies",
       "waste_category": "unknown",
       "description": "A food container that may be plastic, coated paper, foam, or another material.",
-      "preparation_instructions": "Empty the contents. Confirm the material and wash it if appropriate.",
+      "preparation_instructions": "Empty the contents. Check the material and wash it if appropriate.",
       "disposal_method": "Use the guide for the verified material. Choose residual collection for contaminated containers with no recovery option.",
       "recycling_instructions": "Ask about the material and whether lids are accepted.",
       "upcycling_ideas": [
@@ -279,7 +279,7 @@
   "manual": {
     "unknown": {
       "object_name": "Unknown item",
-      "material_type": "Unconfirmed",
+      "material_type": "Material unclear",
       "waste_category": "unknown",
       "description": "Check the item’s identity and material.",
       "preparation_instructions": "Retake the photo in good light or check its markings.",

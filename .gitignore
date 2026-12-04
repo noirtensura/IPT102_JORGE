@@ -13,3 +13,6 @@ backend/models/*.pt
 backend/models/clip-verifier.onnx
 backend/models/clip-tokenizer.json
 backend/models/.download-*
+backend/data/taco/
+/Robot Trash Detector.v1-merge-dataset.yolov11/
+/Robot Trash Detector.v1-merge-dataset.yolov11.zip

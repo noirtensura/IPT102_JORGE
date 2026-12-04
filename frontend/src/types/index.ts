@@ -43,7 +43,6 @@ export interface Frame {
   width: number;
   height: number;
   result?: DetectionResponse;
-  stable?: boolean[];
 }
 
 export interface Catalog {
@@ -57,5 +56,5 @@ export const categoryNames: Record<WasteCategory, string> = {
   biodegradable: 'Biodegradable',
   residual: 'Residual',
   special: 'Special or hazardous waste',
-  unknown: 'Needs confirmation',
+  unknown: 'Check before sorting',
 };

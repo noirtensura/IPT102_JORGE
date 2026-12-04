@@ -1,3 +1,3 @@
 <?php
-header('Location: landingpage.php', true, 302);
+header('Location: scan.php', true, 302);
 exit;

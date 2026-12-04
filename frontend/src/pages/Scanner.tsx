@@ -4,11 +4,11 @@ import ImageUploader from '../components/ImageUploader';
 import { getCatalog, getHealth } from '../services/api';
 import type { Catalog } from '../types';
 
-const tabs = [{ id: 'upload', label: 'Upload photo' }, { id: 'camera', label: 'Live camera' }] as const;
+const tabs = [{ id: 'camera', label: 'Live camera' }, { id: 'upload', label: 'Upload photo' }] as const;
 type Tab = (typeof tabs)[number]['id'];
 
 export default function Scanner() {
-  const [tab, setTab] = useState<Tab>('upload');
+  const [tab, setTab] = useState<Tab>('camera');
   const [catalog, setCatalog] = useState<Catalog>();
   const [connection, setConnection] = useState('Checking detection service…');
   const [available, setAvailable] = useState<boolean>();
@@ -37,12 +37,12 @@ export default function Scanner() {
   function moveTab(event: KeyboardEvent<HTMLButtonElement>) {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
     event.preventDefault();
-    const next = event.key === 'Home' ? 'upload' : event.key === 'End' ? 'camera' : tab === 'upload' ? 'camera' : 'upload';
+    const next = event.key === 'Home' ? 'camera' : event.key === 'End' ? 'upload' : tab === 'upload' ? 'camera' : 'upload';
     setTab(next);
     tabList.current?.querySelector<HTMLButtonElement>(`#recognition-tab-${next}`)?.focus();
   }
 
-  return <section className="panel recognition-panel" aria-label="Multi-object waste scanner">
+  return <section className="panel recognition-panel" aria-label="Waste scanner">
     <div className="recognition-toolbar">
       <div className="mode-tabs" role="tablist" aria-label="Image source" ref={tabList}>
         {tabs.map(({ id, label }) => <button key={id} className="mode-tab" id={`recognition-tab-${id}`} role="tab"

@@ -1,8 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
-import useDetectionReview from '../hooks/useDetectionReview';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { detectImage } from '../services/api';
 import type { Catalog, Frame } from '../types';
-import BoundingBoxOverlay from './BoundingBoxOverlay';
 import ScannerWorkspace from './ScannerWorkspace';
 
 const formats: Record<string, string> = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
@@ -16,7 +14,6 @@ export default function ImageUploader({ catalog, onConnectionChange }: { catalog
   const [phase, setPhase] = useState<'idle' | 'reading' | 'scanning'>('idle');
   const [error, setError] = useState('');
   const [dragging, setDragging] = useState(false);
-  const review = useDetectionReview(selection?.frame.result);
 
   function release() {
     current.current?.abort();
@@ -39,7 +36,7 @@ export default function ImageUploader({ catalog, onConnectionChange }: { catalog
     const file = files[0];
     const count = files.length;
     reset();
-    if (count > 1) return setError('Choose one photo at a time. Each photo can contain several items.');
+    if (count > 1) return setError('Choose one photo at a time.');
     const mediaType = file.type || formats[file.name.split('.').pop()?.toLowerCase() ?? ''];
     if (!acceptedTypes.includes(mediaType)) return setError('Choose a JPEG, PNG, or WebP photo.');
     if (!file.size || file.size > 10 * 1024 * 1024) return setError('Choose a non-empty photo up to 10 MB.');
@@ -79,8 +76,8 @@ export default function ImageUploader({ catalog, onConnectionChange }: { catalog
     try {
       const result = await detectImage(selection.file, selection.mediaType, controller.signal);
       if (!controller.signal.aborted) {
-        setSelection({ ...selection, frame: { ...selection.frame, width: result.width, height: result.height, result } });
         onConnectionChange();
+        setSelection({ ...selection, frame: { ...selection.frame, width: result.width, height: result.height, result } });
       }
     } catch (cause) {
       if (!controller.signal.aborted) setError((cause as Error).message);
@@ -89,25 +86,27 @@ export default function ImageUploader({ catalog, onConnectionChange }: { catalog
     }
   }
 
-  return <ScannerWorkspace result={selection?.frame.result} catalog={catalog} review={review}>
+  return <ScannerWorkspace result={selection?.frame.result} catalog={catalog}>
       <div className="recognition-viewport" data-dragging={dragging} aria-busy={phase !== 'idle'}
         onDragOver={event => { event.preventDefault(); event.dataTransfer.dropEffect = 'copy'; setDragging(true); }}
         onDragLeave={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false); }}
         onDrop={event => { event.preventDefault(); setDragging(false); void choose(event.dataTransfer.files); }}>
         <input className="sr-only" ref={input} type="file" aria-label="Choose a photo" tabIndex={-1}
           accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" onChange={event => void choose(event.currentTarget.files)} />
-        {selection ? <BoundingBoxOverlay frame={selection.frame} alt="Selected photo" reviewedItems={review.reviewedItems} /> : <div className="recognition-empty">
+        {selection ? <div className="recognition-media" style={{ '--frame-ratio': selection.frame.width / selection.frame.height } as CSSProperties}>
+          <img src={selection.frame.url} alt="Selected photo" />
+        </div> : <div className="recognition-empty">
           <span className="upload-emblem" aria-hidden="true"><svg className="icon"><use href="#i-upload" /></svg></span>
-          <h2>Drop a photo here</h2>
+          <h2>Upload a photo</h2>
           <p>JPEG, PNG, or WebP up to 10 MB</p>
           <button className="button primary" onClick={() => input.current?.click()}>Choose a photo</button>
         </div>}
       </div>
       {selection && <div className="recognition-controls">
         <span className="file-info" title={selection.file.name}>{selection.file.name}</span>
-        <div className="button-row">
-          <button className="button primary" onClick={() => void scan()} disabled={phase !== 'idle'}>{selection.frame.result ? 'Rescan photo' : 'Analyze photo'}</button>
+        <div className="recognition-actions">
           <button className="button secondary" onClick={() => input.current?.click()}>Replace photo</button>
+          <button className="button primary" onClick={() => void scan()} disabled={phase !== 'idle'}>{selection.frame.result ? 'Rescan photo' : 'Analyze photo'}</button>
           <button className="text-button" onClick={reset}>Reset</button>
         </div>
       </div>}
