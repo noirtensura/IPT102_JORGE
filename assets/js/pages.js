@@ -105,7 +105,7 @@ function scanPage() {
 }
 
 function recognitionPage() {
-  return `<section class="recognition-page">${pageHeading("AI waste scanner", "Detect several items in a photo or with your camera.", '<a class="text-link" href="scan.php">Single-item scan</a>')}
+  return `<section class="recognition-page">${pageHeading("AI waste scanner", "", '<a class="text-link" href="scan.php">Single-item scan</a>')}
     <div id="recognition-root"><p class="panel" role="status">Loading scanner…</p></div>
   </section>`;
 }

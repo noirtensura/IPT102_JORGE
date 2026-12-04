@@ -3,7 +3,7 @@ import useCameraInference from '../hooks/useCameraInference';
 import useDetectionReview from '../hooks/useDetectionReview';
 import type { Catalog } from '../types';
 import BoundingBoxOverlay from './BoundingBoxOverlay';
-import DetectionResult from './DetectionResult';
+import ScannerWorkspace from './ScannerWorkspace';
 
 export default function CameraScanner({ catalog }: { catalog?: Catalog }) {
   const video = useRef<HTMLVideoElement>(null);
@@ -97,8 +97,7 @@ export default function CameraScanner({ catalog }: { catalog?: Catalog }) {
     }
   }
 
-  return <div className="recognition-workspace" data-results={!running && !!frame?.result}>
-    <div className="recognition-input">
+  return <ScannerWorkspace result={running ? undefined : frame?.result} catalog={catalog} review={review}>
       <div className="recognition-viewport" aria-busy={opening}>
         <video ref={video} muted playsInline autoPlay aria-label="Live camera preview"
           className={started && !frame ? 'recognition-live' : 'recognition-video-source'} />
@@ -136,7 +135,5 @@ export default function CameraScanner({ catalog }: { catalog?: Catalog }) {
       {running && frame?.result && <p className="fine-print recognition-note">
           {count ? `${count} ${count === 1 ? 'suggestion' : 'suggestions'} · Capture to review.` : 'No supported objects in the latest frame.'}
       </p>}
-    </div>
-    {!running && frame?.result && <section className="recognition-results"><DetectionResult key={frame.url} result={frame.result} catalog={catalog} {...review} /></section>}
-  </div>;
+  </ScannerWorkspace>;
 }

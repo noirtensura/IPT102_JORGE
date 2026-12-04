@@ -3,7 +3,7 @@ import useDetectionReview from '../hooks/useDetectionReview';
 import { detectImage } from '../services/api';
 import type { Catalog, Frame } from '../types';
 import BoundingBoxOverlay from './BoundingBoxOverlay';
-import DetectionResult from './DetectionResult';
+import ScannerWorkspace from './ScannerWorkspace';
 
 const formats: Record<string, string> = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' };
 const acceptedTypes = Object.values(formats);
@@ -89,8 +89,7 @@ export default function ImageUploader({ catalog, onConnectionChange }: { catalog
     }
   }
 
-  return <div className="recognition-workspace" data-results={!!selection?.frame.result}>
-    <div className="recognition-input">
+  return <ScannerWorkspace result={selection?.frame.result} catalog={catalog} review={review}>
       <div className="recognition-viewport" data-dragging={dragging} aria-busy={phase !== 'idle'}
         onDragOver={event => { event.preventDefault(); event.dataTransfer.dropEffect = 'copy'; setDragging(true); }}
         onDragLeave={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false); }}
@@ -108,14 +107,12 @@ export default function ImageUploader({ catalog, onConnectionChange }: { catalog
         <span className="file-info" title={selection.file.name}>{selection.file.name}</span>
         <div className="button-row">
           <button className="button primary" onClick={() => void scan()} disabled={phase !== 'idle'}>{selection.frame.result ? 'Rescan photo' : 'Analyze photo'}</button>
-          <button className="button secondary" onClick={() => input.current?.click()}>Choose another</button>
+          <button className="button secondary" onClick={() => input.current?.click()}>Replace photo</button>
           <button className="text-button" onClick={reset}>Reset</button>
         </div>
       </div>}
       <p className="sr-only" role="status">{phase === 'reading' ? 'Opening photo' : phase === 'scanning' ? 'Analyzing photo' : ''}</p>
       {phase === 'scanning' && <p className="recognition-note" aria-hidden="true">Analyzing photo…</p>}
       {error && <p className="upload-error" role="alert">{error}</p>}
-    </div>
-    {selection?.frame.result && <section className="recognition-results"><DetectionResult result={selection.frame.result} catalog={catalog} {...review} /></section>}
-  </div>;
+  </ScannerWorkspace>;
 }

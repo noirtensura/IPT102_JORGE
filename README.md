@@ -28,7 +28,7 @@ Start the backend in a separate terminal and use **Scan → Open multi-object sc
 .\.venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --ws websockets --ws-max-size 2097152 --ws-max-queue 1
 ```
 
-The scanner is also available at **http://localhost/IPT_JORGE/recognition.php**. Select **Upload photo** to preview and analyze a single image with one or more objects. On **Live camera**, start the camera and capture or pause on the latest analyzed frame. A camera selector appears when the browser reports more than one camera. Confirm each suggested item or select the correct item to see its disposal and recycling guidance. The box label follows your confirmation. Check barangay or LGU acceptance and item condition before using the suggested stream. [Philippine waste segregation requirements](https://nswmc.emb.gov.ph/wp-content/uploads/2025/04/RA-9003.pdf#page=31)
+The scanner is also available at **http://localhost/IPT_JORGE/recognition.php**. Select **Upload photo** to preview and analyze a single image with one or more objects. On **Live camera**, start the camera and capture or pause on the latest analyzed frame. A camera selector appears when the browser reports more than one camera. On narrow screens use **View preview** and **View results** to switch panes. Select an item, confirm or correct its label, then choose a guidance section. The box label follows your confirmation. Check barangay or LGU acceptance and item condition before using the suggested stream. [Philippine waste segregation requirements](https://nswmc.emb.gov.ph/wp-content/uploads/2025/04/RA-9003.pdf#page=31)
 
 ### Configuration
 
@@ -125,7 +125,7 @@ node tests/run.mjs
 node tests/run.mjs http://127.0.0.1/IPT_JORGE/ --screenshots
 ```
 
-The checks exercise PHP routes, real photo predictions, camera capture with Chromium’s test device, manual correction, and persistent history. They verify that the six screens, history pages, and guide dialogs fit at 100% zoom in mobile and desktop viewports. The optional `--screenshots` flag writes current views to `artifacts/`.
+The checks exercise PHP routes, real photo predictions, camera capture with Chromium’s test device, manual correction, and persistent history. They verify that the six screens, history pages, and guide dialogs fit at 100% zoom in mobile and desktop viewports. The recognition checks also cover preview, review, and live camera fit. The optional `--screenshots` flag writes current views to `artifacts/`.
 
 Run the following with Apache and the Python service running to verify YOLO uploads, WebSocket camera transport, and scanner controls. The evaluator scores detections at the configured confidence threshold using one-to-one class and IoU matches on a small set of hand-labeled household photos. Use `--labels` to evaluate a larger labeled set with the same JSON format.
 

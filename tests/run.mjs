@@ -433,13 +433,19 @@ try {
     await waitFor(async () => (await content(".recognition-category")) === "Recyclable where accepted", "Confirming the model suggestion did not open guidance");
     assert.equal(await content(".recognition-box[data-confirmed=true] span"), "1. Aluminum can");
     await screenshot("recognition-desktop");
+    await click(".recognition-result-heading .text-button");
     await setField(".recognition-correction select", "residual_manual");
     await click(".recognition-correction button");
     await waitFor(async () => (await content(".recognition-category")) === "Residual", "Manual correction did not change guidance");
     assert.equal(await content(".recognition-box[data-confirmed=true] span"), "1. Residual waste");
-    for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [1280, 850]]) {
+    for (const [width, height] of [...sizes, [1280, 850]]) {
       await viewport(width, height);
-      assert(await evaluate(() => [document.documentElement, document.querySelector("main")].every(region => region.scrollWidth <= region.clientWidth + 1)), `Recognition has horizontal overflow at ${width}px`);
+      await assertFitsViewport(`Recognition guidance at ${width}×${height}`);
+      if (width < 720) {
+        await click(".recognition-pane-switch");
+        await assertFitsViewport(`Recognition preview and controls at ${width}×${height}`);
+        await click(".recognition-pane-switch");
+      }
       if (width === 390) await screenshot("recognition-mobile");
     }
     await click(".recognition-controls .primary");
@@ -455,26 +461,36 @@ try {
     await click(".recognition-controls .primary");
     await waitFor(async () => (await content(".recognition-result .fine-print"))?.includes("Tentative match"), "The low-confidence result did not show as tentative", 35000);
     assert(!(await exists(".recognition-guide")), "A tentative match showed disposal advice without confirmation");
+    await viewport(320, 568);
+    await assertFitsViewport("Recognition tentative result at 320×568");
+    await setField('[aria-label="Result item"]', "1");
+    assert.match(await content(".recognition-result h3"), /^2\./);
+    await assertFitsViewport("Recognition second result at 320×568");
+    await click(".recognition-pane-switch");
     await click("#recognition-tab-camera");
     await cameraButton("Start camera");
     await waitFor(async () => (await content(".recognition-controls [role=status]")) === "Live detection active", "Camera frames did not reach the detector", 35000);
     if (cameraFixture) await waitFor(() => exists('.recognition-box[data-tentative="false"]'), "Replayed waste frame did not stabilize");
+    await assertFitsViewport("Recognition live camera at 320×568");
     await cameraButton("Pause scanning");
     await waitFor(() => exists(".recognition-results"), "Paused frame is missing results");
     assert(!(await exists(".recognition-guide")), "A live suggestion showed disposal advice without confirmation");
+    await assertFitsViewport("Recognition paused results at 320×568");
+    await click(".recognition-pane-switch");
     await cameraButton("Rescan");
     await waitFor(() => exists(".recognition-media img"), "Rescan did not receive another frame", 35000);
     await evaluate(() => { window.ecosortTestTrack = document.querySelector("video").srcObject.getVideoTracks()[0]; });
     await cameraButton("Capture photo");
     await waitFor(() => evaluate(() => window.ecosortTestTrack.readyState === "ended"), "Capturing did not release the camera");
     assert(await exists(".recognition-results"));
+    await click(".recognition-pane-switch");
     await cameraButton("Rescan");
     await waitFor(() => exists(".recognition-media img"), "Capture rescan did not receive another frame", 35000);
     await evaluate(() => { window.ecosortTestTrack = document.querySelector("video").srcObject.getVideoTracks()[0]; });
     await click('.nav-link[href="scan.php"]');
     await currentRoute("scan");
     await waitFor(() => evaluate(() => window.ecosortTestTrack.readyState === "ended"), "Navigation did not release the camera");
-    console.log("PASS AI upload and drag-and-drop, box alignment, correction, uncertain results, responsive layout, camera controls, and track release");
+    console.log("PASS AI upload and drag-and-drop, box alignment, correction, paged results, viewport fit, camera controls, and track release");
   }
 } finally {
   if (socket?.readyState === WebSocket.OPEN) {

@@ -19,7 +19,7 @@ function ItemPicker({ catalog, label, onConfirm }: {
     <label className="grid gap-1">
       <span>{label}</span>
       <select value={labelChoice} onChange={event => setLabelChoice(event.target.value)}>
-        <option value="">Select an item or material</option>
+        <option value="">Select an item</option>
         <optgroup label="Material and disposal choices">
           {catalog.manual.map(guide => <option key={guide.label} value={guide.label}>{guide.object_name}</option>)}
         </optgroup>
@@ -32,37 +32,34 @@ function ItemPicker({ catalog, label, onConfirm }: {
   </form>;
 }
 
-function ManualItem({ catalog }: { catalog: Catalog }) {
-  const [confirmed, setConfirmed] = useState<Recommendation>();
-  return <article className="recognition-result grid gap-3">
-    <h3>{confirmed?.object_name ?? 'Identify an item manually'}</h3>
-    <ItemPicker catalog={catalog} label="Choose an item or material" onConfirm={setConfirmed} />
-    {confirmed && <RecyclingGuide guide={confirmed} />}
-  </article>;
-}
-
 function ResultCard({ detection, catalog, number, confirmed, onConfirm }: {
-  detection: Detection;
+  detection?: Detection;
   catalog?: Catalog;
-  number: number;
+  number?: number;
   confirmed?: Recommendation;
   onConfirm: (guide: Recommendation) => void;
 }) {
-  const suggestion = detection.uncertain ? undefined
-    : catalog?.classes.find(guide => guide.label === detection.label) ?? detection.recommendation;
-  return <article className="recognition-result grid gap-3">
-    <div>
-      <h3>{number}. {confirmed?.object_name ?? 'Confirm the item'}</h3>
-      <p className="fine-print recognition-suggestion">
-        {detection.uncertain ? 'Tentative match' : 'Model suggestion'} · {detection.object_name} · {Math.round(detection.confidence * 100)}% confidence
-      </p>
-      {confirmed && <p className="fine-print" role="status">Confirmed by you</p>}
+  const [editing, setEditing] = useState(false);
+  const suggestion = detection && !detection.uncertain
+    ? catalog?.classes.find(guide => guide.label === detection.label) ?? detection.recommendation : undefined;
+  function applyGuide(guide: Recommendation) {
+    onConfirm(guide);
+    setEditing(false);
+  }
+
+  return <article className="recognition-result">
+    <div className="recognition-result-heading">
+      <h3>{number === undefined ? '' : `${number}. `}{confirmed?.object_name ?? (detection ? 'Confirm the item' : 'Identify an item manually')}</h3>
+      {confirmed && catalog && <button className="text-button" type="button" onClick={() => setEditing(value => !value)}>{editing ? 'Cancel' : 'Change item'}</button>}
     </div>
-    {!confirmed && suggestion && <div className="button-row">
-      <button className="button secondary" type="button" onClick={() => onConfirm(suggestion)}>Confirm {detection.object_name}</button>
+    {!confirmed && detection && <p className="fine-print recognition-suggestion">
+      {detection.uncertain ? 'Tentative match' : 'Model suggestion'} · {detection.object_name} · {Math.round(detection.confidence * 100)}%
+    </p>}
+    {!confirmed && suggestion && detection && <div className="button-row">
+      <button className="button secondary" type="button" onClick={() => applyGuide(suggestion)}>Confirm {detection.object_name}</button>
     </div>}
-    {catalog && <ItemPicker catalog={catalog} label={confirmed ? 'Change the confirmed item' : 'Choose the correct item or material'} onConfirm={onConfirm} />}
-    {confirmed && <RecyclingGuide guide={confirmed} />}
+    {catalog && (!confirmed || editing) && <ItemPicker catalog={catalog} label="Choose an item or material" onConfirm={applyGuide} />}
+    {confirmed && !editing && <RecyclingGuide key={confirmed.object_name} guide={confirmed} />}
   </article>;
 }
 
@@ -73,17 +70,25 @@ export default function DetectionResult({ result, catalog, reviewedItems, confir
   confirmItem: (index: number, guide: Recommendation) => void;
 }) {
   const count = result.detections.length;
-  return <div className="grid gap-3">
-    <div aria-live="polite">
+  const [item, setItem] = useState(count ? '0' : 'manual');
+  const [manual, setManual] = useState<Recommendation>();
+  const index = Number(item);
+  const detection = result.detections[index];
+
+  return <div className="recognition-review">
+    <div className="recognition-review-heading" aria-live="polite">
       <h2>{result.status === 'no_detection' ? 'No supported object detected' : 'Scan results'}</h2>
-      <p className="fine-print">{count ? `${count} ${count === 1 ? 'suggestion' : 'suggestions'} · ${Math.round(result.inference_ms)} ms inference` : 'Try a clearer photo or identify the material below.'}</p>
+      {count > 0 && <span className="fine-print">{count} {count === 1 ? 'item' : 'items'}</span>}
     </div>
-    {count > 0 && <p>Check the item in each box, then confirm or correct the match to see disposal guidance.</p>}
-    {result.warnings.map(warning => <p key={warning} className="recognition-note">{warning}</p>)}
-    {result.detections.map((detection, index) => <ResultCard key={index} number={index + 1} detection={detection} catalog={catalog}
-      confirmed={reviewedItems?.[index]} onConfirm={guide => confirmItem(index, guide)} />)}
-    {catalog && (count === 0 ? <ManualItem catalog={catalog} /> : <details className="recognition-manual">
-      <summary>Choose material for an undetected item</summary><ManualItem catalog={catalog} />
-    </details>)}
+    {(count > 1 || (count > 0 && catalog) || result.warnings.length > 0) && <select aria-label="Result item" value={item} onChange={event => setItem(event.target.value)}>
+      {result.detections.map((hit, i) => <option key={i} value={i}>{i + 1}. {reviewedItems?.[i]?.object_name ?? `${hit.object_name}?`}</option>)}
+      {(catalog || count === 0) && <option value="manual">Identify another item</option>}
+      {result.warnings.length > 0 && <option value="quality">Photo quality advice</option>}
+    </select>}
+    {detection && <ResultCard key={index} number={index + 1} detection={detection} catalog={catalog}
+      confirmed={reviewedItems?.[index]} onConfirm={guide => confirmItem(index, guide)} />}
+    {item === 'manual' && catalog && <ResultCard key="manual" catalog={catalog} confirmed={manual} onConfirm={setManual} />}
+    {item === 'quality' && <div className="recognition-result">{result.warnings.map(warning => <p key={warning}>{warning}</p>)}</div>}
+    {item === 'manual' && !catalog && <p>Try another photo or reconnect to the scanner for manual guidance.</p>}
   </div>;
 }

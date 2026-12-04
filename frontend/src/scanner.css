@@ -2,8 +2,12 @@
 @import 'tailwindcss/utilities.css' layer(utilities);
 @source './';
 
-.recognition-page { max-width: 940px; margin-inline: auto; }
-.recognition-panel { display: grid; gap: var(--space-related); }
+.recognition-page { display: flex; flex-direction: column; height: 100%; min-height: 0; max-width: 1100px; margin-inline: auto; }
+.recognition-page .page-heading { margin-bottom: 8px; }
+.recognition-page h1 { font-size: clamp(1.25rem, 3.1vw, 2.25rem); }
+#recognition-root { flex: 1; min-height: 0; }
+.recognition-panel { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100%; gap: 6px; padding: clamp(8px, 1.4dvh, 16px); }
+.recognition-toolbar { display: grid; align-items: center; gap: 4px 14px; }
 .recognition-status { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .recognition-status p { font-size: var(--font-support); }
 .recognition-status p::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: var(--caution); }
@@ -11,15 +15,20 @@
 .recognition-status p[data-available='false']::before { background: var(--error); }
 .recognition-status .text-button { flex-shrink: 0; }
 .recognition-panel .mode-tabs { margin-bottom: 0; }
-.recognition-input, .recognition-results { min-width: 0; }
-.recognition-viewport { position: relative; display: grid; place-items: center; min-width: 0; min-height: clamp(150px, 33dvh, 290px); padding: 8px; border: 1px dashed var(--input-border); border-radius: 16px; background: var(--sage); }
-.recognition-viewport:has(.recognition-media) { min-height: 0; }
+.recognition-workspace { display: grid; grid-template-rows: minmax(0, 1fr); height: 100%; min-height: 0; gap: 6px; }
+.recognition-workspace[data-results='true'] { grid-template-rows: minmax(0, 1fr) auto; }
+.recognition-input, .recognition-results { min-width: 0; min-height: 0; }
+.recognition-input { display: flex; flex-direction: column; gap: 6px; }
+.recognition-workspace[data-pane='results'] .recognition-input,
+.recognition-workspace[data-pane='preview'] .recognition-results { display: none; }
+.recognition-pane-switch { justify-self: stretch; }
+.recognition-viewport { position: relative; container-type: size; flex: 1; display: grid; place-items: center; min-width: 0; min-height: 0; padding: 6px; border: 1px dashed var(--input-border); border-radius: 16px; background: var(--sage); }
 .recognition-viewport[data-dragging='true'] { background: var(--action-tint); border-color: var(--primary); border-style: solid; }
 .recognition-empty { display: grid; justify-items: center; gap: 5px; text-align: center; padding: 10px; }
 .recognition-empty h2 { font-size: var(--font-card); }
 .recognition-empty p { font-size: var(--font-support); }
 .recognition-empty .button { margin-top: 6px; }
-.recognition-media { position: relative; width: min(100%, calc(var(--frame-ratio) * min(56dvh, 520px))); aspect-ratio: var(--frame-ratio); overflow: clip; background: var(--text); }
+.recognition-media { position: relative; width: min(100%, calc(var(--frame-ratio) * 100cqh)); aspect-ratio: var(--frame-ratio); overflow: clip; background: var(--text); }
 .recognition-media img { display: block; width: 100%; height: 100%; }
 .recognition-box { --box-color: var(--primary); position: absolute; border: 2px solid var(--box-color); box-shadow: 0 0 0 1px white; pointer-events: none; }
 .recognition-box[data-confirmed='true'] { --box-color: var(--forest); }
@@ -27,32 +36,46 @@
 .recognition-box span { position: absolute; top: 0; left: 0; padding: 1px 4px; max-width: min(160px, 60vw); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: var(--box-color); color: white; font-size: clamp(9px, 1.9vw, 13px); font-weight: 600; }
 .recognition-box[data-label-end='true'] span { left: auto; right: 0; }
 .recognition-video-source { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
-.recognition-live { display: block; max-width: 100%; max-height: min(56dvh, 520px); }
-.recognition-controls { display: grid; gap: 8px; margin-top: var(--space-related); }
+.recognition-live { display: block; max-width: 100%; max-height: 100cqh; }
+.recognition-controls { display: grid; gap: 4px; }
+.recognition-controls .button-row { gap: 6px; }
 .recognition-controls .file-info { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 0; }
-.recognition-camera-choice { max-width: 320px; }
-.recognition-results { margin-top: var(--space-content); padding-top: var(--space-content); border-top: 1px solid var(--border); font-size: var(--font-support); }
-.recognition-result { padding: 14px; border: 1px solid var(--border); border-radius: 14px; min-width: 0; }
-.recognition-result dl, .recognition-result dd, .recognition-result ul { margin: 0; }
-.recognition-result ul { padding-inline-start: 20px; }
-.recognition-result dt { font-weight: 650; color: var(--forest); }
+.recognition-camera-choice { display: flex; align-items: center; max-width: 320px; gap: 8px; font-size: var(--font-support); }
+.recognition-results { font-size: var(--font-support); }
+.recognition-results:focus { outline: none; }
+.recognition-review, .recognition-result, .recognition-guide { display: grid; gap: 6px; min-width: 0; }
+.recognition-review-heading, .recognition-result-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.recognition-review-heading h2 { font-size: var(--font-card); }
+.recognition-review-heading span { flex-shrink: 0; }
+.recognition-result { padding: clamp(7px, 1.3dvh, 12px); border: 1px solid var(--border); border-radius: 12px; }
+.recognition-result-heading .text-button { flex-shrink: 0; }
 .recognition-category { display: inline-block; border-radius: 8px; padding: 3px 8px; background: var(--sage); color: var(--forest); font-weight: 650; }
 .recognition-category[data-category='unknown'], .recognition-category[data-category='residual'] { background: var(--material-bg, #f8eee0); color: #674719; }
 .recognition-category[data-category='special'] { background: #f9e9e6; color: var(--error); }
-.recognition-upcycle, .recognition-note { background: var(--sage); padding: 8px 12px; border-radius: 8px; }
-p.recognition-note { margin-top: 6px; }
-.recognition-panel summary { font-weight: 600; font-size: var(--font-support); color: var(--primary); padding-block: 9px; }
-.recognition-classes p { font-size: var(--font-support); margin-top: 4px; }
-.recognition-privacy { border-top: 1px solid var(--border); padding-top: 8px; }
-.recognition-correction { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: end; }
-@media (min-width: 860px) {
-  .recognition-workspace[data-results='true'] { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--space-content); align-items: start; }
-  .recognition-results { margin: 0; padding: 0 0 0 var(--space-content); border: 0; border-left: 1px solid var(--border); }
+.recognition-note { background: var(--sage); padding: 4px 8px; border-radius: 8px; }
+.recognition-panel .upload-error { margin: 0; }
+.recognition-correction { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; align-items: end; }
+.recognition-info h3 { margin-top: 8px; }
+
+@container (max-height: 175px) {
+  .recognition-empty .upload-emblem { display: none; }
+  .recognition-empty { gap: 3px; padding: 4px; }
 }
+
+@media (min-width: 720px) {
+  .recognition-toolbar { grid-template-columns: minmax(0, 1fr) auto; }
+  .recognition-workspace[data-results='true'] { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: var(--space-content); }
+  .recognition-workspace[data-pane='results'] .recognition-input { display: flex; }
+  .recognition-workspace[data-pane='preview'] .recognition-results { display: block; }
+  .recognition-pane-switch { display: none; }
+  .recognition-results { padding-left: var(--space-content); border-left: 1px solid var(--border); }
+}
+
+@media (max-width: 719px) {
+  .recognition-panel:has(.recognition-workspace[data-pane='results']) { grid-template-rows: minmax(0, 1fr); }
+  .recognition-panel:has(.recognition-workspace[data-pane='results']) .recognition-toolbar { display: none; }
+}
+
 @media (max-width: 480px) {
-  .recognition-page .page-heading { flex-wrap: wrap; gap: 0; margin-bottom: 10px; }
-  .recognition-page .page-heading > div { flex-basis: 100%; }
-  .recognition-correction { grid-template-columns: minmax(0, 1fr); }
-  .recognition-status { align-items: flex-start; }
-  .recognition-status .text-button { flex: 0 1 auto; }
+  .recognition-panel .button { padding-inline: 8px; font-size: var(--font-support); }
 }
