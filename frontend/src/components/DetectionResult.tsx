@@ -1,35 +1,21 @@
 import { useState } from 'react';
 import type { ReviewedItems } from '../hooks/useDetectionReview';
 import type { Catalog, Detection, DetectionResponse, Recommendation } from '../types';
+import ChoicePicker, { type Choice } from './ChoicePicker';
 import RecyclingGuide from './RecyclingGuide';
 
 type CatalogGuide = Recommendation & { label: string };
 
-function ItemPicker({ catalog, label, onConfirm }: {
+function ItemPicker({ catalog, onConfirm }: {
   catalog: Catalog;
-  label: string;
   onConfirm: (guide: CatalogGuide) => void;
 }) {
-  const [labelChoice, setLabelChoice] = useState('');
-  const selected = [...catalog.manual, ...catalog.classes].find(guide => guide.label === labelChoice);
-  return <form className="recognition-correction" onSubmit={event => {
-    event.preventDefault();
-    if (selected) onConfirm(selected);
-  }}>
-    <label className="grid gap-1">
-      <span>{label}</span>
-      <select value={labelChoice} onChange={event => setLabelChoice(event.target.value)}>
-        <option value="">Select an item</option>
-        <optgroup label="Material and disposal choices">
-          {catalog.manual.map(guide => <option key={guide.label} value={guide.label}>{guide.object_name}</option>)}
-        </optgroup>
-        <optgroup label="Model object classes">
-          {catalog.classes.map(guide => <option key={guide.label} value={guide.label}>{guide.object_name}</option>)}
-        </optgroup>
-      </select>
-    </label>
-    <button className="button primary" disabled={!selected}>Confirm</button>
-  </form>;
+  const guides = [...catalog.manual, ...catalog.classes].sort((a, b) => a.object_name.localeCompare(b.object_name));
+  const choices = guides.map(guide => ({ value: guide.label, label: guide.object_name, group: guide.material_type }));
+  return <ChoicePicker title="Choose an item or material" choices={choices} search onSelect={value => {
+    const guide = guides.find(candidate => candidate.label === value);
+    if (guide) onConfirm(guide);
+  }} />;
 }
 
 function ResultCard({ detection, catalog, number, confirmed, onConfirm }: {
@@ -53,12 +39,12 @@ function ResultCard({ detection, catalog, number, confirmed, onConfirm }: {
       {confirmed && catalog && <button className="text-button" type="button" onClick={() => setEditing(value => !value)}>{editing ? 'Cancel' : 'Change item'}</button>}
     </div>
     {!confirmed && detection && <p className="fine-print recognition-suggestion">
-      {detection.uncertain ? 'Tentative match' : 'Model suggestion'} · {detection.object_name} · {Math.round(detection.confidence * 100)}%
+      {detection.uncertain ? 'Tentative match' : detection.confidence_source === 'visual_check' ? 'Visual check' : 'Model suggestion'} · {detection.object_name} · {Math.round(detection.confidence * 100)}%
     </p>}
     {!confirmed && suggestion && detection && <div className="button-row">
       <button className="button secondary" type="button" onClick={() => applyGuide(suggestion)}>Confirm {detection.object_name}</button>
     </div>}
-    {catalog && (!confirmed || editing) && <ItemPicker catalog={catalog} label="Choose an item or material" onConfirm={applyGuide} />}
+    {catalog && (!confirmed || editing) && <ItemPicker catalog={catalog} onConfirm={applyGuide} />}
     {confirmed && !editing && <RecyclingGuide key={confirmed.object_name} guide={confirmed} />}
   </article>;
 }
@@ -74,17 +60,18 @@ export default function DetectionResult({ result, catalog, reviewedItems, confir
   const [manual, setManual] = useState<Recommendation>();
   const index = Number(item);
   const detection = result.detections[index];
+  const choices: Choice[] = result.detections.map((hit, i) => ({
+    value: String(i), label: `${i + 1}. ${reviewedItems?.[i]?.object_name ?? `${hit.object_name}?`}`,
+  }));
+  if (catalog || count === 0) choices.push({ value: 'manual', label: 'Identify another item' });
+  if (result.warnings.length) choices.push({ value: 'quality', label: 'Photo quality advice' });
 
   return <div className="recognition-review">
     <div className="recognition-review-heading" aria-live="polite">
       <h2>{result.status === 'no_detection' ? 'No supported object detected' : 'Scan results'}</h2>
       {count > 0 && <span className="fine-print">{count} {count === 1 ? 'item' : 'items'}</span>}
     </div>
-    {(count > 1 || (count > 0 && catalog) || result.warnings.length > 0) && <select aria-label="Result item" value={item} onChange={event => setItem(event.target.value)}>
-      {result.detections.map((hit, i) => <option key={i} value={i}>{i + 1}. {reviewedItems?.[i]?.object_name ?? `${hit.object_name}?`}</option>)}
-      {(catalog || count === 0) && <option value="manual">Identify another item</option>}
-      {result.warnings.length > 0 && <option value="quality">Photo quality advice</option>}
-    </select>}
+    {choices.length > 1 && <ChoicePicker title="Result item" choices={choices} value={item} onSelect={setItem} search={count > 7} />}
     {detection && <ResultCard key={index} number={index + 1} detection={detection} catalog={catalog}
       confirmed={reviewedItems?.[index]} onConfirm={guide => confirmItem(index, guide)} />}
     {item === 'manual' && catalog && <ResultCard key="manual" catalog={catalog} confirmed={manual} onConfirm={setManual} />}

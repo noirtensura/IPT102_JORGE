@@ -9,3 +9,6 @@ __pycache__/
 node_modules/
 assets/recognition/
 backend/models/*.pt
+backend/models/clip-verifier.onnx
+backend/models/clip-tokenizer.json
+backend/models/.download-*

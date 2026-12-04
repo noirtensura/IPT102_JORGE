@@ -4,6 +4,7 @@ import io
 import json
 import os
 from http.client import HTTPConnection, HTTPSConnection
+from pathlib import Path
 from urllib.error import HTTPError
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
@@ -54,9 +55,28 @@ def check_boxes(result):
         x1, y1, x2, y2 = hit["box"]
         assert 0 <= x1 < x2 <= result["width"] and 0 <= y1 < y2 <= result["height"]
         assert 0 <= hit["confidence"] <= 1
-        assert hit["uncertain"] == (hit["confidence"] < result["threshold"])
+        assert hit["uncertain"] or hit["confidence"] >= result["threshold"]
         if hit["uncertain"]:
             assert hit["waste_category"] == "unknown"
+
+
+def check_visual_examples():
+    checks = [("ECOSORT_TEST_CIGARETTE_PHOTO", "cigarette_awss"), ("ECOSORT_TEST_BANANA_PHOTO", "banana_awss")]
+    for variable, expected_label in checks:
+        path = os.getenv(variable)
+        if not path:
+            continue
+        assert call("/api/health")["visual_check_loaded"]
+        image = Path(path).read_bytes()
+        upload = call("/api/detect", image)
+        with connect(API.replace("http", "ws", 1) + "/ws/detect", origin="http://localhost") as socket:
+            socket.send(image)
+            camera = json.loads(socket.recv(timeout=30))
+        for response in (upload, camera):
+            check_boxes(response)
+            labels = {hit["label"] for hit in response["detections"] if not hit["uncertain"]}
+            assert labels == {expected_label}, (expected_label, labels)
+        print(f"PASS upload and WebSocket visual check for {expected_label}")
 
 
 def main():
@@ -119,6 +139,7 @@ def main():
         assert live["width"] == baseline["width"] and live["height"] == baseline["height"]
         assert any(hit["label"] == can["label"] and iou(hit["box"], can["box"]) > 0.99 for hit in live["detections"])
     print("PASS API, disposal rules, validation, JPEG/PNG/WebP, EXIF alignment, multiple objects, blank image, and camera WebSocket")
+    check_visual_examples()
 
 
 if __name__ == "__main__":

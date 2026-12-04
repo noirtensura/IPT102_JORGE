@@ -1,5 +1,8 @@
 import { useState } from 'react';
 import { categoryNames, type Recommendation } from '../types';
+import ChoicePicker from './ChoicePicker';
+
+const quickSections = ['Disposal', 'Recycling', 'Safety'];
 
 export default function RecyclingGuide({ guide }: { guide: Recommendation }) {
   const [section, setSection] = useState('Disposal');
@@ -19,9 +22,14 @@ export default function RecyclingGuide({ guide }: { guide: Recommendation }) {
       <span className="recognition-category" data-category={guide.waste_category}>{categoryNames[guide.waste_category]}</span>
       <span>{guide.material_type}</span>
     </div>
-    <select aria-label="Guidance section" value={section} onChange={event => setSection(event.target.value)}>
-      {Object.keys(sections).map(name => <option key={name}>{name}</option>)}
-    </select>
+    <div className="recognition-guide-actions" role="group" aria-label="Guidance section">
+      {quickSections.map(name => <button type="button" key={name} aria-pressed={section === name} onClick={() => setSection(name)}>
+        {name === 'Recycling' ? 'Recycle' : name}
+      </button>)}
+      <ChoicePicker title="More guidance" triggerText="More" choices={Object.keys(sections).filter(name => !quickSections.includes(name))
+        .map(name => ({ value: name, label: name }))} value={section} onSelect={setSection} />
+    </div>
+    {!quickSections.includes(section) && <h4>{section}</h4>}
     <div aria-live="polite">{sections[section].map(text => <p key={text}>{text}</p>)}</div>
   </div>;
 }

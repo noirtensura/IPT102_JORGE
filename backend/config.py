@@ -5,6 +5,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 MODEL = Path(os.getenv("ECOSORT_MODEL", ROOT / "models" / "best.pt"))
 MODEL_SHA256 = "f64e94c7da5f655a82b60a368add374e6e9769c0b03b97c51bfa8c27942ee09c"
+VERIFIER_MODEL = ROOT / "models" / "clip-verifier.onnx"
+VERIFIER_SHA256 = "0898a3facfdb27f0a041e57649b4989cfd094e4a0040d6ae75ed69917dfc7328"
+VERIFIER_TOKENIZER = ROOT / "models" / "clip-tokenizer.json"
+VERIFIER_TOKENIZER_SHA256 = "f7f3b7af117d467b58374797691a6438d3e6b9e9cef800dfd5dced7f697a90cd"
 DEVICE = os.getenv("ECOSORT_DEVICE", "cpu")
 CPU_THREADS = int(os.getenv("ECOSORT_CPU_THREADS", "4"))
 CONFIDENCE = float(os.getenv("ECOSORT_CONFIDENCE", "0.60"))

@@ -20,6 +20,7 @@ export interface Detection {
   object_name: string;
   class_id: number;
   confidence: number;
+  confidence_source?: 'detector' | 'visual_check';
   box: Box;
   uncertain: boolean;
   material_type: string;

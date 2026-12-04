@@ -10,7 +10,7 @@ Camera capture requires browser permission and a secure context such as localhos
 
 ### Multi-object scanner setup
 
-Use Python 3.12, Node.js 22.12 or later, and npm. From the repository root in PowerShell, install the dependencies, download the verified v1.0.0 checkpoint, and build the frontend.
+Use Python 3.12, Node.js 22.12 or later, and npm. From the repository root in PowerShell, install the dependencies, download the verified model files, and build the frontend.
 
 ```powershell
 py -3.12 -m venv .venv
@@ -22,13 +22,15 @@ npm.cmd --prefix frontend run build
 
 On Linux or macOS, use `python3.12 -m venv .venv`, `.venv/bin/python`, and `npm`. For a CPU-only PyTorch installation on Linux, install `torch==2.7.1` and `torchvision==0.22.1` with `--index-url https://download.pytorch.org/whl/cpu` before installing the backend requirements. The download command saves the checkpoint to `backend/models/best.pt` and checks its published size and SHA-256. The backend checks the hash and all 19 class labels again at startup. [Model release](https://github.com/siyad23/waste-sorting-model/releases/tag/v1.0.0), [Model metadata](https://github.com/siyad23/waste-sorting-model/blob/v1.0.0/metadata/model.json)
 
+The same command downloads about 156 MB of checksum-pinned CLIP verifier assets. EcoSort runs the verifier locally on crops that YOLO labels as cigarettes, bananas, or paper cups. It can correct a label when the visual evidence is strong. Ambiguous candidates, or candidates scanned without the verifier files, remain tentative. [OpenAI CLIP](https://github.com/openai/CLIP), [MIT-licensed quantized ONNX release](https://huggingface.co/Xenova/clip-vit-base-patch32)
+
 Start the backend in a separate terminal and use **Scan → Open multi-object scanner** in the running PHP app. The frontend is served by Apache. During development, `npm.cmd --prefix frontend run dev` rebuilds the React assets when files change.
 
 ```powershell
 .\.venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --ws websockets --ws-max-size 2097152 --ws-max-queue 1
 ```
 
-The scanner is also available at **http://localhost/IPT_JORGE/recognition.php**. Select **Upload photo** to preview and analyze a single image with one or more objects. On **Live camera**, start the camera and capture or pause on the latest analyzed frame. A camera selector appears when the browser reports more than one camera. On narrow screens use **View preview** and **View results** to switch panes. Select an item, confirm or correct its label, then choose a guidance section. The box label follows your confirmation. Check barangay or LGU acceptance and item condition before using the suggested stream. [Philippine waste segregation requirements](https://nswmc.emb.gov.ph/wp-content/uploads/2025/04/RA-9003.pdf#page=31)
+The scanner is also available at **http://localhost/IPT_JORGE/recognition.php**. Select **Upload photo** to preview and analyze a single image with one or more objects. On **Live camera**, start the camera and capture or pause on the latest analyzed frame. A camera selector appears when the browser reports more than one camera. On narrow screens use **View preview** and **View results** to switch panes. Confirm the suggestion or use **Choose an item or material** to search and select a correction. The box label follows your confirmation. **Disposal**, **Recycle**, **Safety**, and **More** switch guidance sections. Check barangay or LGU acceptance and item condition before using the suggested stream. [Philippine waste segregation requirements](https://nswmc.emb.gov.ph/wp-content/uploads/2025/04/RA-9003.pdf#page=31)
 
 ### Configuration
 
@@ -47,13 +49,13 @@ Set backend variables in the shell or copy [`.env.example`](.env.example) to `.e
 
 | Method and path | Contract |
 |---|---|
-| `GET /api/health` | Model status, class count, and threshold. Returns `503` if model initialization failed. |
+| `GET /api/health` | Model status, visual verifier availability, class count, and threshold. Returns `503` if detector initialization failed. |
 | `GET /api/classes` | Model labels, class IDs, manual guides, and unsupported material information. |
 | `POST /api/detect` | Raw JPEG, PNG, or WebP bytes with the matching `Content-Type`. Up to 10 MiB, 40 megapixels, and 64 to 12,000 pixels per side. |
 | `GET /api/recycling/{class_name}` | Disposal and reuse guidance for an exact model label or manual key. |
 | `WS /ws/detect` | Send one binary JPEG frame up to 2 MiB. Wait for its JSON response before sending the next frame. Idle connections close after 15 seconds. |
 
-Detection responses include image dimensions after EXIF orientation, processing time in milliseconds, status, image quality warnings, and per-object class IDs, names, confidence and recommendations. Recommendations in a detection response are proposals for review. The scanner shows item-specific guidance after the user confirms the item. `box` is `[left, top, right, bottom]` in oriented image pixels. The default inference size is 640 × 640 and the detector uses class-aware non-maximum suppression. The REST API returns `413` for oversize input, `415` for an unsupported format, `422` for unreadable input, and `429` while the inference worker is busy. Camera frames receive structured errors where the connection can stay open.
+Detection responses include image dimensions after EXIF orientation, processing time in milliseconds, status, image quality warnings, and per-object class IDs, names, confidence and recommendations. `confidence_source` identifies the source of the score. A `visual_check` score represents relative agreement among the verifier's choices. The scanner shows item-specific guidance after the user confirms the item. `box` is `[left, top, right, bottom]` in oriented image pixels. The default inference size is 640 × 640 and the detector uses class-aware non-maximum suppression. The REST API returns `413` for oversize input, `415` for an unsupported format, `422` for unreadable input, and `429` while the inference worker is busy. Camera frames receive structured errors where the connection can stay open.
 
 ```powershell
 curl.exe -H "Content-Type: image/jpeg" --data-binary "@tests/fixtures/metal.jpg" http://127.0.0.1:8000/api/detect
@@ -134,6 +136,8 @@ Run the following with Apache and the Python service running to verify YOLO uplo
 .\.venv\Scripts\python.exe -m backend.tests.evaluate
 node tests/run.mjs --recognition
 ```
+
+Set `ECOSORT_TEST_CIGARETTE_PHOTO` or `ECOSORT_TEST_BANANA_PHOTO` to the path of an authorized JPEG to run that label check over upload and WebSocket as part of `backend.tests.smoke`.
 
 At the default 0.60 confidence threshold and 0.50 IoU, the six-photo CPU run produced four true positives, zero false positives, and one false negative. Precision was 1.00, recall was 0.80, F1 was 0.89, and median inference time was 130 ms. The crumpled paper photo produced tentative matches. A separate composite contained two localized objects, and the detector mislabeled its crushed bottle as a plastic packet. These samples check the integration and cannot establish general accuracy or rule out overlap with the publisher’s undistributed training data.
 

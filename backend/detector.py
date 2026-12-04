@@ -1,4 +1,5 @@
 import hashlib
+import logging
 from time import perf_counter
 
 import torch
@@ -7,6 +8,11 @@ from ultralytics import YOLO
 from . import config
 from .classifier import CLASSES, recommendation
 from .preprocessing import decode_image, image_warnings
+from .visual_check import CANDIDATES, VisualCheck
+
+
+log = logging.getLogger(__name__)
+CLASS_IDS = {label: class_id for class_id, label in CLASSES.items()}
 
 
 class WasteDetector:
@@ -20,6 +26,13 @@ class WasteDetector:
         self.model = YOLO(str(config.MODEL), task="detect")
         if self.model.names != CLASSES:
             raise ValueError("The checkpoint classes do not match the recycling knowledge base.")
+        self.visual_check = None
+        try:
+            self.visual_check = VisualCheck()
+        except (FileNotFoundError, ImportError):
+            log.warning("Visual verification is unavailable. Install backend requirements and run backend.download_model.")
+        except Exception:
+            log.exception("Could not load the visual verifier")
 
     def detect(self, data: bytes, media_type: str) -> dict:
         image = decode_image(data, media_type)
@@ -30,20 +43,31 @@ class WasteDetector:
             image, imgsz=640, rect=False, conf=0.25, iou=0.45, max_det=30,
             device=config.DEVICE, verbose=False, save=False,
         )[0]
-        inference_ms = round((perf_counter() - start) * 1000, 1)
+        boxes = [row for row in result.boxes.data.cpu().tolist() if row[2] > row[0] and row[3] > row[1]]
+        candidates = [row[:4] for row in boxes if CLASSES[int(row[5])] in CANDIDATES]
+        checks = iter(self.visual_check.classify(image, candidates) if self.visual_check else [None] * len(candidates))
         detections = []
-        for x1, y1, x2, y2, confidence, raw_id in result.boxes.data.cpu().tolist():
-            if x2 <= x1 or y2 <= y1:
-                continue
+        for x1, y1, x2, y2, confidence, raw_id in boxes:
             class_id = int(raw_id)
             label = CLASSES[class_id]
             uncertain = confidence < config.CONFIDENCE
+            confidence_source = "detector"
+            if label in CANDIDATES:
+                check = next(checks)
+                if check is None:
+                    uncertain = True
+                elif check[0] != label:
+                    label, confidence = check
+                    class_id = CLASS_IDS[label]
+                    confidence_source = "visual_check"
+                    uncertain = uncertain or confidence < config.CONFIDENCE
             guide = recommendation("unknown" if uncertain else label)
             detections.append({
                 "label": label,
                 "object_name": recommendation(label)["object_name"],
                 "class_id": class_id,
                 "confidence": confidence,
+                "confidence_source": confidence_source,
                 "box": [x1, y1, x2, y2],
                 "uncertain": uncertain,
                 "material_type": guide["material_type"],
@@ -51,7 +75,7 @@ class WasteDetector:
                 "recommendation": guide,
             })
         return {
-            "width": width, "height": height, "inference_ms": inference_ms,
+            "width": width, "height": height, "inference_ms": round((perf_counter() - start) * 1000, 1),
             "threshold": config.CONFIDENCE, "warnings": warnings, "detections": detections,
             "status": "detected" if any(not item["uncertain"] for item in detections)
             else "uncertain" if detections else "no_detection",

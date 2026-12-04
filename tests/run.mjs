@@ -413,6 +413,8 @@ try {
       if (!button || button.disabled) throw new Error(`Camera control unavailable: ${name}`);
       button.click();
     }, name);
+    const openChoices = title => click(`button.recognition-choice[aria-label="${title}"]`);
+    const selectChoice = value => click(`dialog.recognition-choice-dialog[open] button[data-value="${value}"]`);
     await viewport(1280, 850);
     await open("scan.php", "scan");
     await click('a[href="recognition.php"]');
@@ -432,10 +434,23 @@ try {
     await click(".recognition-result .button-row button");
     await waitFor(async () => (await content(".recognition-category")) === "Recyclable where accepted", "Confirming the model suggestion did not open guidance");
     assert.equal(await content(".recognition-box[data-confirmed=true] span"), "1. Aluminum can");
+    await click('.recognition-guide-actions button:nth-child(3)');
+    assert.match(await content(".recognition-guide"), /sharp edges/i);
+    await openChoices("More guidance");
+    await selectChoice("Preparation");
+    assert.match(await content(".recognition-guide"), /rinse, and dry/i);
     await screenshot("recognition-desktop");
     await click(".recognition-result-heading .text-button");
-    await setField(".recognition-correction select", "residual_manual");
-    await click(".recognition-correction button");
+    await openChoices("Choose an item or material");
+    await evaluate(() => {
+      const search = document.querySelector('dialog[open] input[type="search"]');
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(search, "residual");
+      search.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await waitFor(() => evaluate(() => document.querySelectorAll('dialog[open] button[data-value]').length === 1), "Item search did not filter the choices");
+    await assertFitsViewport("Searchable item picker");
+    await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });
+    await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });
     await waitFor(async () => (await content(".recognition-category")) === "Residual", "Manual correction did not change guidance");
     assert.equal(await content(".recognition-box[data-confirmed=true] span"), "1. Residual waste");
     for (const [width, height] of [...sizes, [1280, 850]]) {
@@ -463,7 +478,9 @@ try {
     assert(!(await exists(".recognition-guide")), "A tentative match showed disposal advice without confirmation");
     await viewport(320, 568);
     await assertFitsViewport("Recognition tentative result at 320×568");
-    await setField('[aria-label="Result item"]', "1");
+    await openChoices("Result item");
+    await assertFitsViewport("Result item picker at 320×568");
+    await selectChoice("1");
     assert.match(await content(".recognition-result h3"), /^2\./);
     await assertFitsViewport("Recognition second result at 320×568");
     await click(".recognition-pane-switch");
@@ -490,7 +507,7 @@ try {
     await click('.nav-link[href="scan.php"]');
     await currentRoute("scan");
     await waitFor(() => evaluate(() => window.ecosortTestTrack.readyState === "ended"), "Navigation did not release the camera");
-    console.log("PASS AI upload and drag-and-drop, box alignment, correction, paged results, viewport fit, camera controls, and track release");
+    console.log("PASS AI upload and drag-and-drop, box alignment, searchable correction, guidance choices, paged results, viewport fit, and camera controls");
   }
 } finally {
   if (socket?.readyState === WebSocket.OPEN) {
