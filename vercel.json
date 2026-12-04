@@ -1,3 +1,4 @@
+
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "services": {
@@ -8,7 +9,6 @@
     },
     "web": {
       "root": ".",
-      "framework": null,
       "installCommand": "npm --prefix frontend ci",
       "buildCommand": "npm --prefix frontend run build && node scripts/build-vercel-web.mjs",
       "devCommand": "node scripts/build-vercel-web.mjs --build-frontend --serve --port $PORT",
